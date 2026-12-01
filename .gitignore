@@ -23,6 +23,7 @@ vk_swiftshader_icd.json
 *.log
 .session.json
 .ev_token
+.ev_owner_pro
 *.bak
 *_bak
 .DS_Store

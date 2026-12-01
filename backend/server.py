@@ -402,6 +402,7 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
                     "ok": True,
                     "service": "ev-desk",
                     "port": self.server.server_port,
+                    "owner_pro": (ROOT_DIR / ".ev_owner_pro").exists(),
                     "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
                 },
             )
