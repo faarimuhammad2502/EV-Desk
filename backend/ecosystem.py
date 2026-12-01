@@ -769,3 +769,166 @@ def send_fal_action(
         sock.close()
 
     return {"ok": True, "host": host, "port": port, "payload": payload}
+
+
+_SKIP_APP_CLASSES = frozenset({
+    "Shell_TrayWnd",
+    "Shell_SecondaryTrayWnd",
+    "Progman",
+    "WorkerW",
+    "Windows.UI.Core.CoreWindow",
+})
+_SKIP_APP_TITLES = frozenset({
+    "Program Manager",
+    "Windows Input Experience",
+    "Microsoft Text Input Application",
+    "Settings",
+})
+
+
+def _friendly_app_label(proc_name: str, title: str) -> str:
+    low = (proc_name or "").lower()
+    mapping = {
+        "chrome.exe": "Chrome",
+        "msedge.exe": "Edge",
+        "firefox.exe": "Firefox",
+        "code.exe": "VS Code",
+        "cursor.exe": "Cursor",
+        "electron.exe": "FIMY",
+        "fimy.exe": "FIMY",
+        "explorer.exe": "Explorer",
+        "spotify.exe": "Spotify",
+        "discord.exe": "Discord",
+        "whatsapp.exe": "WhatsApp",
+        "telegram.exe": "Telegram",
+        "windowsterminal.exe": "Terminal",
+        "wt.exe": "Terminal",
+        "cmd.exe": "CMD",
+        "powershell.exe": "PowerShell",
+        "winword.exe": "Word",
+        "excel.exe": "Excel",
+        "powerpnt.exe": "PowerPoint",
+        "chatgpt.exe": "Codex",
+        "ev desk.exe": "EV Desk",
+    }
+    if low in mapping:
+        return mapping[low]
+    if low.endswith(".exe"):
+        return proc_name[:-4]
+    return (title or "App")[:18]
+
+
+def get_running_apps(limit: int = 12) -> dict[str, Any]:
+    """Enumerate visible top-level Windows applications for the EV Desk taskbar."""
+    u32 = getattr(ctypes, "windll", None) and ctypes.windll.user32
+    if not u32:
+        return {"ok": True, "apps": []}
+
+    try:
+        dwmapi = ctypes.WinDLL("dwmapi", use_last_error=True)
+    except OSError:
+        dwmapi = None
+
+    fg_hwnd = int(u32.GetForegroundWindow() or 0)
+    apps: list[dict[str, Any]] = []
+    seen_pids_titles: set[tuple[int, str]] = set()
+    enum_proc_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def _cb(hwnd: int, _lparam: int) -> bool:
+        try:
+            if not u32.IsWindowVisible(hwnd):
+                return True
+            if u32.GetWindow(hwnd, 4):  # GW_OWNER = 4 (skip owned tool/popup windows)
+                return True
+
+            if dwmapi is not None:
+                cloaked = ctypes.c_int(0)
+                if dwmapi.DwmGetWindowAttribute(hwnd, 14, ctypes.byref(cloaked), ctypes.sizeof(cloaked)) == 0:
+                    if cloaked.value != 0:
+                        return True
+
+            length = u32.GetWindowTextLengthW(hwnd)
+            if length <= 0:
+                return True
+            buf = ctypes.create_unicode_buffer(length + 1)
+            u32.GetWindowTextW(hwnd, buf, length + 1)
+            title = (buf.value or "").strip()
+            if not title or title in _SKIP_APP_TITLES:
+                return True
+
+            cls_buf = ctypes.create_unicode_buffer(128)
+            u32.GetClassNameW(hwnd, cls_buf, 128)
+            if cls_buf.value in _SKIP_APP_CLASSES:
+                return True
+
+            pid_val = wintypes.DWORD(0)
+            u32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid_val))
+            pid = int(pid_val.value)
+            if pid <= 0:
+                return True
+
+            dedup_key = (pid, title)
+            if dedup_key in seen_pids_titles:
+                return True
+            seen_pids_titles.add(dedup_key)
+
+            proc_name = ""
+            try:
+                proc_name = psutil.Process(pid).name() or ""
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                proc_name = ""
+
+            # Skip EV Desk itself in the external switcher strip
+            if "ev desk" in title.lower() or proc_name.lower() == "ev desk.exe":
+                return True
+
+            apps.append({
+                "hwnd": int(hwnd),
+                "pid": pid,
+                "process": proc_name,
+                "label": _friendly_app_label(proc_name, title),
+                "title": title,
+                "active": int(hwnd) == fg_hwnd,
+                "minimized": bool(u32.IsIconic(hwnd)),
+            })
+        except Exception:
+            pass
+        return True
+
+    try:
+        u32.EnumWindows(enum_proc_type(_cb), 0)
+    except Exception:
+        return {"ok": True, "apps": []}
+
+    return {"ok": True, "apps": apps[: max(1, int(limit))]}
+
+
+def control_running_app(hwnd: int, action: str) -> dict[str, Any]:
+    """Focus, minimize, or politely close a top-level window by HWND."""
+    norm = (action or "").strip().lower()
+    if norm not in ("focus", "minimize", "close"):
+        return {"ok": False, "reason": f"Unsupported action '{action}'"}
+
+    try:
+        target_hwnd = int(hwnd)
+    except (TypeError, ValueError):
+        return {"ok": False, "reason": "Invalid hwnd"}
+
+    u32 = getattr(ctypes, "windll", None) and ctypes.windll.user32
+    if not u32:
+        return {"ok": False, "reason": "user32 unavailable"}
+
+    if not u32.IsWindow(target_hwnd):
+        return {"ok": False, "reason": "Window no longer exists"}
+
+    if norm == "focus":
+        if u32.IsIconic(target_hwnd):
+            u32.ShowWindow(target_hwnd, SW_RESTORE)
+        u32.BringWindowToTop(target_hwnd)
+        u32.SetForegroundWindow(target_hwnd)
+    elif norm == "minimize":
+        u32.ShowWindow(target_hwnd, SW_MINIMIZE)
+    elif norm == "close":
+        u32.PostMessageW(target_hwnd, WM_CLOSE, 0, 0)
+
+    return {"ok": True, "hwnd": target_hwnd, "action": norm}

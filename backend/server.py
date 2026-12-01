@@ -434,6 +434,10 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, ecosystem.get_all_status())
             return
 
+        if path == "/api/window/apps":
+            self._send_json(HTTPStatus.OK, ecosystem.get_running_apps())
+            return
+
         if path == "/api/fal/config":
             fal_status = ecosystem.get_service_status("fal")
             cfg = ecosystem.get_fal_config()
@@ -600,6 +604,14 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
             target = str(body.get("target") or "")
             action = str(body.get("action") or "")
             res = ecosystem.control_window(target=target, action=action)
+            status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
+            self._send_json(status, res)
+            return
+
+        if path == "/api/window/app-action":
+            hwnd = body.get("hwnd")
+            action = str(body.get("action") or "focus")
+            res = ecosystem.control_running_app(hwnd=hwnd, action=action)
             status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
             self._send_json(status, res)
             return

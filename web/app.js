@@ -336,6 +336,14 @@
     const batStatus = document.getElementById("battery-status");
     const batDetail = document.getElementById("battery-detail");
 
+    // Combined Bottom Taskbar Status Strip (Opsi 1)
+    const tbCpu = document.getElementById("tb-cpu");
+    const tbRam = document.getElementById("tb-ram");
+    const tbBat = document.getElementById("tb-bat");
+    if (tbCpu) tbCpu.textContent = cpu.percent !== null && cpu.percent !== undefined ? `${cpu.percent}%` : "--%";
+    if (tbRam) tbRam.textContent = ram.percent !== null && ram.percent !== undefined ? `${ram.percent}%` : "--%";
+    if (tbBat) tbBat.textContent = bat.present && bat.percent !== null && bat.percent !== undefined ? `${bat.percent}%${bat.plugged ? "⚡" : ""}` : "AC";
+
     if (!bat.present) {
       if (batPct) batPct.textContent = "N/A";
       setLocalizedText(batStatus, "Mode Desktop / Tanpa Sensor Baterai");
@@ -911,6 +919,10 @@
       if (toggle) {
         toggle.setAttribute("aria-checked", String(running));
         toggle.disabled = state.busyServices.has(key);
+      }
+      const tbSvc = document.getElementById(`tb-svc-${key}`);
+      if (tbSvc) {
+        tbSvc.classList.toggle("is-on", running);
       }
     }
   }
@@ -2030,6 +2042,99 @@
 
     state.telemetryTimer = window.setInterval(loadTelemetry, TELEMETRY_INTERVAL_MS);
     state.ecosystemTimer = window.setInterval(loadEcosystemStatus, ECOSYSTEM_INTERVAL_MS);
+    initTaskbar();
+  }
+
+  /* ==================== COMBINED BOTTOM TASKBAR (OPSI 1 + 2) ==================== */
+  function updateTaskbarClock() {
+    const el = document.getElementById("tb-clock");
+    if (!el) return;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    el.textContent = `${hh}:${mm} WIB`;
+  }
+
+  function renderRunningApps(apps) {
+    const listEl = document.getElementById("taskbar-apps-list");
+    if (!listEl) return;
+    const items = Array.isArray(apps) ? apps : [];
+    listEl.replaceChildren();
+    if (items.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "taskbar-empty-hint";
+      empty.textContent = "Tidak ada jendela aplikasi lain terbuka";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    for (const app of items) {
+      const pill = document.createElement("div");
+      pill.className = "taskbar-app-pill"
+        + (app.active ? " is-active" : "")
+        + (app.minimized ? " is-minimized" : "");
+      pill.title = `${app.title || app.label} (Klik untuk fokus/minimize)`;
+
+      const dot = document.createElement("span");
+      dot.className = "tb-app-dot";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "tb-app-title";
+      titleSpan.textContent = app.label || app.title || "App";
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "tb-app-close";
+      closeBtn.title = `Tutup ${app.label || "aplikasi"}`;
+      closeBtn.setAttribute("aria-label", `Tutup ${app.label || "aplikasi"}`);
+      closeBtn.textContent = "×";
+
+      pill.addEventListener("click", () => {
+        const action = app.active && !app.minimized ? "minimize" : "focus";
+        controlRunningApp(app.hwnd, action);
+      });
+
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        controlRunningApp(app.hwnd, "close");
+      });
+
+      pill.append(dot, titleSpan, closeBtn);
+      listEl.appendChild(pill);
+    }
+  }
+
+  async function loadRunningApps() {
+    if (document.hidden) return;
+    try {
+      const res = await apiFetch("/api/window/apps");
+      if (res && res.ok) {
+        renderRunningApps(res.apps);
+      }
+    } catch {
+      // Silently ignore during Borrow Mode lock or transient errors
+    }
+  }
+
+  async function controlRunningApp(hwnd, action) {
+    try {
+      const res = await apiFetch("/api/window/app-action", {
+        method: "POST",
+        body: JSON.stringify({ hwnd, action }),
+      });
+      if (res && res.ok) {
+        window.setTimeout(loadRunningApps, 220);
+      }
+    } catch (err) {
+      showToast(`Gagal mengatur jendela: ${err.message}`, "warning");
+    }
+  }
+
+  function initTaskbar() {
+    updateTaskbarClock();
+    loadRunningApps();
+    window.setInterval(updateTaskbarClock, 5000);
+    window.setInterval(loadRunningApps, 3000);
   }
 
   /* ==================== INPUT HARDWARE TEST (MOUSE & GAMEPAD) ==================== */

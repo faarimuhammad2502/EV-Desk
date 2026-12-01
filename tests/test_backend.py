@@ -677,6 +677,16 @@ class TestModulesAndAssets(unittest.TestCase):
         self.assertTrue(ok_act["ok"])
         self.assertEqual(ok_act["payload"]["action"], "awaken_eyes")
 
+    def test_running_apps_and_validation(self) -> None:
+        apps_res = ecosystem.get_running_apps(limit=5)
+        self.assertTrue(apps_res["ok"])
+        self.assertIsInstance(apps_res["apps"], list)
+
+        bad_act = ecosystem.control_running_app(12345, "kill_all")
+        self.assertFalse(bad_act["ok"])
+        bad_hwnd = ecosystem.control_running_app("not-an-int", "focus")
+        self.assertFalse(bad_hwnd["ok"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

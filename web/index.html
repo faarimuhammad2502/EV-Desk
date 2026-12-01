@@ -1419,6 +1419,41 @@
           </div>
         </div>
             </main>
+
+      <!-- ==================== COMBINED TASKBAR (RUNNING APPS + LIVE STATUS) ==================== -->
+      <footer id="ev-desk-taskbar" class="ev-desk-taskbar" aria-label="EV Desk Taskbar">
+        <div class="taskbar-apps-zone" id="taskbar-apps-list">
+          <span class="taskbar-empty-hint">Memindai aplikasi aktif...</span>
+        </div>
+        <div class="taskbar-status-zone">
+          <div class="taskbar-metric-pill" title="CPU Usage">
+            <span class="tb-k">CPU</span>
+            <span id="tb-cpu" class="tb-v ev-mono">--%</span>
+          </div>
+          <div class="taskbar-metric-pill" title="Memory Usage">
+            <span class="tb-k">RAM</span>
+            <span id="tb-ram" class="tb-v ev-mono">--%</span>
+          </div>
+          <div class="taskbar-metric-pill" title="Battery">
+            <span class="tb-k">BAT</span>
+            <span id="tb-bat" class="tb-v ev-mono">--%</span>
+          </div>
+          <span class="taskbar-divider"></span>
+          <div class="taskbar-services-group" aria-label="Status Layanan">
+            <span class="tb-svc-pill" id="tb-svc-jarvis" title="JARVIS Voice Assistant">
+              <span class="tb-svc-dot"></span>JARVIS
+            </span>
+            <span class="tb-svc-pill" id="tb-svc-fal" title="FAL Dynamic Island">
+              <span class="tb-svc-dot"></span>FAL
+            </span>
+            <span class="tb-svc-pill" id="tb-svc-fimy" title="FIMY Explorer">
+              <span class="tb-svc-dot"></span>FIMY
+            </span>
+          </div>
+          <span class="taskbar-divider"></span>
+          <div class="taskbar-clock-pill ev-mono" id="tb-clock">--:-- WIB</div>
+        </div>
+      </footer>
     </div>
   </div>
 
