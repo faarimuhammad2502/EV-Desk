@@ -344,6 +344,9 @@
     if (tbRam) tbRam.textContent = ram.percent !== null && ram.percent !== undefined ? `${ram.percent}%` : "--%";
     if (tbBat) tbBat.textContent = bat.present && bat.percent !== null && bat.percent !== undefined ? `${bat.percent}%${bat.plugged ? "⚡" : ""}` : "AC";
 
+    // Bento Dashboard Live SVG Graphs (CPU & RAM)
+    updateBentoGraphs(cpu.percent, ram.percent);
+
     if (!bat.present) {
       if (batPct) batPct.textContent = "N/A";
       setLocalizedText(batStatus, "Mode Desktop / Tanpa Sensor Baterai");
@@ -532,6 +535,12 @@
       const isMatch = plan.available && btn.getAttribute("data-plan") === plan.key;
       btn.setAttribute("aria-pressed", String(Boolean(isMatch)));
     });
+    const swCpu = document.getElementById("switch-dash-cpu");
+    const swBat = document.getElementById("switch-dash-bat");
+    const planDashLbl = document.getElementById("power-plan-label-dash");
+    if (swCpu) swCpu.setAttribute("aria-checked", String(Boolean(plan.available && plan.key === "high_performance")));
+    if (swBat) swBat.setAttribute("aria-checked", String(Boolean(plan.available && plan.key === "power_saver")));
+    if (planDashLbl && plan.available) planDashLbl.textContent = plan.name || plan.key || "Balanced";
     const planNote = document.getElementById("power-plan-note");
     if (planNote) {
       if (plan.available) {
@@ -1840,6 +1849,16 @@
       });
     });
 
+    document.getElementById("switch-dash-cpu")?.addEventListener("click", (e) => {
+      const isOn = e.currentTarget?.getAttribute("aria-checked") === "true";
+      handlePowerPlanClick(isOn ? "balanced" : "high_performance");
+    });
+
+    document.getElementById("switch-dash-bat")?.addEventListener("click", (e) => {
+      const isOn = e.currentTarget?.getAttribute("aria-checked") === "true";
+      handlePowerPlanClick(isOn ? "balanced" : "power_saver");
+    });
+
     document.getElementById("btn-boost-preview")?.addEventListener("click", () => runBoost(true));
     document.getElementById("btn-boost-run")?.addEventListener("click", () => runBoost(false));
 
@@ -2043,6 +2062,54 @@
     state.telemetryTimer = window.setInterval(loadTelemetry, TELEMETRY_INTERVAL_MS);
     state.ecosystemTimer = window.setInterval(loadEcosystemStatus, ECOSYSTEM_INTERVAL_MS);
     initTaskbar();
+  }
+
+  /* ==================== BENTO SPARKLINE GRAPHS (CPU & RAM) ==================== */
+  const MAX_GRAPH_POINTS = 24;
+  const cpuGraphHistory = [];
+  const ramGraphHistory = [];
+
+  function renderSparklineSvg(lineId, areaId, series) {
+    const lineEl = document.getElementById(lineId);
+    const areaEl = document.getElementById(areaId);
+    if (!lineEl || !areaEl || !Array.isArray(series) || series.length === 0) return;
+
+    const width = 260;
+    const height = 88;
+    const padTop = 8;
+    const padBottom = 6;
+    const usableH = height - padTop - padBottom;
+
+    // Pad left if < 2 points so chart draws immediately from the first telemetry sample
+    const pts = series.length === 1 ? [series[0], series[0]] : series;
+    const stepX = width / Math.max(1, pts.length - 1);
+
+    const coords = pts.map((val, idx) => {
+      const clamped = Math.max(0, Math.min(100, Number(val) || 0));
+      const x = Number((idx * stepX).toFixed(1));
+      const y = Number((padTop + usableH * (1 - clamped / 100)).toFixed(1));
+      return { x, y };
+    });
+
+    const lineD = coords.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x} ${pt.y}`).join(" ");
+    const last = coords[coords.length - 1];
+    const areaD = `${lineD} L${last.x} ${height} L0 ${height} Z`;
+
+    lineEl.setAttribute("d", lineD);
+    areaEl.setAttribute("d", areaD);
+  }
+
+  function updateBentoGraphs(cpuPct, ramPct) {
+    if (typeof cpuPct === "number" && Number.isFinite(cpuPct)) {
+      cpuGraphHistory.push(cpuPct);
+      if (cpuGraphHistory.length > MAX_GRAPH_POINTS) cpuGraphHistory.shift();
+      renderSparklineSvg("cpu-graph-line", "cpu-graph-area", cpuGraphHistory);
+    }
+    if (typeof ramPct === "number" && Number.isFinite(ramPct)) {
+      ramGraphHistory.push(ramPct);
+      if (ramGraphHistory.length > MAX_GRAPH_POINTS) ramGraphHistory.shift();
+      renderSparklineSvg("ram-graph-line", "ram-graph-area", ramGraphHistory);
+    }
   }
 
   /* ==================== COMBINED BOTTOM TASKBAR (OPSI 1 + 2) ==================== */

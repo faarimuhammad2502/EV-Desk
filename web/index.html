@@ -244,141 +244,150 @@
 
         <!-- ==================== VIEW 1: DASHBOARD UTAMA ==================== -->
         <div id="view-dashboard" class="vantage-view active" role="tabpanel">
-          <!-- Hero System Status Card -->
-          <div class="vantage-card-hero">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-              <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                  <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0;">Lenovo IdeaPad Slim 3</h2>
-                  <span class="vantage-status-badge"><span class="vantage-status-dot"></span>Kondisi Prima</span>
-                </div>
-                <p style="font-size: 12.5px; color: var(--text-muted); margin: 0;">Sistem stabil, aman, dan siap untuk produktivitas maupun gaming ringan.</p>
-              </div>
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-                <button id="btn-dash-clean-ram" type="button" class="ev-btn-secondary" title="Bebaskan cache RAM dan working set">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                  </svg>
-                  <span>Bersihkan RAM</span>
-                </button>
-                <button id="btn-dash-clean-ssd" type="button" class="ev-btn-secondary" title="Bersihkan file sementara %TEMP% dengan aman">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-                  </svg>
-                  <span>Bersihkan SSD</span>
-                </button>
-                <button id="btn-quick-game-mode" type="button" class="ev-btn-secondary" title="Buka Pengaturan Game Boost">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                  <span>Game Boost</span>
-                </button>
-              </div>
+          <!-- Compact Header Strip (IdeaPad Slim 3 Status) -->
+          <div class="dash-top-strip">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <h2 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0;">Dashboard</h2>
+              <span class="vantage-status-badge"><span class="vantage-status-dot"></span>Lenovo IdeaPad Slim 3 • Kondisi Prima</span>
             </div>
-            <!-- 1-Click Smart Workspaces Bar -->
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;">
-              <span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Smart Workspace:</span>
-              <button id="preset-work" type="button" class="ev-segment-btn" style="font-size: 11.5px; padding: 4px 10px;" title="Set daya Balanced &amp; optimasi RAM untuk kerja/riset">
-                💼 Karier &amp; Kerja
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button id="btn-dash-clean-ram" type="button" class="ev-btn-secondary dash-pill-btn" title="Bebaskan cache RAM dan working set">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>Clean RAM</span>
               </button>
-              <button id="preset-coding" type="button" class="ev-segment-btn" style="font-size: 11.5px; padding: 4px 10px;" title="Buka lingkungan development &amp; scratch">
-                💻 Coding &amp; AI
+              <button id="btn-dash-clean-ssd" type="button" class="ev-btn-secondary dash-pill-btn" title="Bersihkan file sementara %TEMP% dengan aman">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                <span>Clean SSD</span>
               </button>
-              <button id="preset-gaming" type="button" class="ev-segment-btn" style="font-size: 11.5px; padding: 4px 10px;" title="Aktifkan High Performance &amp; In-Game OSD">
-                🎮 Gaming &amp; OSD
+              <button id="btn-quick-game-mode" type="button" class="ev-btn-secondary dash-pill-btn" title="Buka Pengaturan Game Boost">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><circle cx="16" cy="11" r="1"></circle><circle cx="18" cy="13" r="1"></circle></svg>
+                <span>Game Boost</span>
               </button>
             </div>
           </div>
 
-          <!-- 4 Bento KPI Metric Cards -->
-          <div class="vantage-grid-4">
-            <!-- RAM Card -->
-            <div class="vantage-card">
-              <div class="metric-header">
-                <span class="metric-label">Memori (RAM)</span>
-                <span class="metric-badge" id="ram-avail-dash">-- GB Bebas</span>
+          <!-- ROW 1: CPU Graph | RAM Graph | Quick System Switch (Persis Layout Opsi 1) -->
+          <div class="bento-dash-top">
+            <!-- Card 1: CPU Live Graph -->
+            <div class="bento-graph-card">
+              <div class="bento-card-head">
+                <div>
+                  <span class="bento-card-title">CPU</span>
+                  <div class="bento-card-metrics">
+                    <span id="cpu-percent-dash" class="bento-big-num">--%</span>
+                    <span id="cpu-freq-dash" class="bento-sub-meta">-- MHz</span>
+                  </div>
+                </div>
+                <div class="bento-head-right">
+                  <span class="bento-icon-badge cyan">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                  </span>
+                  <span id="cpu-cores-dash" class="bento-mini-tag">-- Cores</span>
+                </div>
               </div>
-              <div class="metric-value-row">
-                <span id="ram-percent-dash" class="metric-number">--%</span>
-                <span id="ram-usage-dash" class="metric-sub">-- / -- GB</span>
+              <div class="bento-sparkline-wrap">
+                <svg id="svg-cpu-graph" class="bento-sparkline-svg" viewBox="0 0 260 88" preserveAspectRatio="none" aria-label="Grafik CPU Real-Time">
+                  <defs>
+                    <linearGradient id="grad-cpu-area" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.38"></stop>
+                      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path id="cpu-graph-area" d="M0 88 L260 88 Z" fill="url(#grad-cpu-area)"></path>
+                  <path id="cpu-graph-line" d="M0 70 L260 70" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
               </div>
-              <div class="vantage-progress-track">
-                <div id="ram-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
-              </div>
-              <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-                <button id="btn-card-clean-ram" type="button" class="ev-btn-secondary" style="font-size: 12px; padding: 3px 8px; border-radius: 6px;">Bersihkan RAM</button>
-              </div>
-            </div>
-
-            <!-- CPU Card -->
-            <div class="vantage-card">
-              <div class="metric-header">
-                <span class="metric-label">Prosesor (CPU)</span>
-                <span class="metric-badge" id="cpu-cores-dash">-- Cores</span>
-              </div>
-              <div class="metric-value-row">
-                <span id="cpu-percent-dash" class="metric-number">--%</span>
-                <span id="cpu-freq-dash" class="metric-sub">-- MHz</span>
-              </div>
-              <div class="vantage-progress-track">
+              <div class="vantage-progress-track" style="height: 3px; margin-top: 6px; opacity: 0.45;">
                 <div id="cpu-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
               </div>
             </div>
 
-            <!-- Battery Card -->
-            <div class="vantage-card">
-              <div class="metric-header">
-                <span class="metric-label">Baterai &amp; Daya</span>
-                <span class="metric-badge" id="battery-status-dash">Memeriksa...</span>
+            <!-- Card 2: RAM Live Graph -->
+            <div class="bento-graph-card">
+              <div class="bento-card-head">
+                <div>
+                  <span class="bento-card-title">RAM</span>
+                  <div class="bento-card-metrics">
+                    <span id="ram-percent-dash" class="bento-big-num">--%</span>
+                    <span id="ram-usage-dash" class="bento-sub-meta">-- / -- GB</span>
+                  </div>
+                </div>
+                <div class="bento-head-right">
+                  <span class="bento-icon-badge emerald">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10v4M10 10v4M14 10v4M18 10v4"></path></svg>
+                  </span>
+                  <span id="ram-avail-dash" class="bento-mini-tag">-- GB Bebas</span>
+                </div>
               </div>
-              <div class="metric-value-row">
-                <span id="battery-percent-dash" class="metric-number">--%</span>
-                <span class="metric-sub" id="power-plan-label-dash">Balanced</span>
+              <div class="bento-sparkline-wrap">
+                <svg id="svg-ram-graph" class="bento-sparkline-svg" viewBox="0 0 260 88" preserveAspectRatio="none" aria-label="Grafik RAM Real-Time">
+                  <defs>
+                    <linearGradient id="grad-ram-area" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#10b981" stop-opacity="0.38"></stop>
+                      <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path id="ram-graph-area" d="M0 88 L260 88 Z" fill="url(#grad-ram-area)"></path>
+                  <path id="ram-graph-line" d="M0 70 L260 70" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
               </div>
-              <div class="vantage-progress-track">
-                <div id="battery-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
+              <div class="vantage-progress-track" style="height: 3px; margin-top: 6px; opacity: 0.45;">
+                <div id="ram-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
               </div>
             </div>
 
-            <!-- Primary Disk Card -->
-            <div class="vantage-card">
-              <div class="metric-header">
-                <span class="metric-label">Penyimpanan (C:)</span>
-                <span class="metric-badge" id="disk-free-dash">-- GB Bebas</span>
+            <!-- Card 3: Quick System Switch -->
+            <div class="bento-graph-card">
+              <div class="bento-card-head" style="margin-bottom: 10px;">
+                <span class="bento-card-title">Quick system switch</span>
+                <span id="power-plan-label-dash" class="bento-mini-tag">Balanced</span>
               </div>
-              <div class="metric-value-row">
-                <span id="disk-percent-dash" class="metric-number">--%</span>
-                <span id="disk-usage-dash" class="metric-sub">NTFS SSD</span>
+              <div class="bento-switch-stack">
+                <div class="bento-switch-row">
+                  <div class="bento-sw-info">
+                    <span class="bento-sw-name">CPU Boost</span>
+                    <span class="bento-sw-sub">High Performance</span>
+                  </div>
+                  <button id="switch-dash-cpu" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle CPU High Performance">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
+                <div class="bento-switch-row">
+                  <div class="bento-sw-info">
+                    <span class="bento-sw-name">Battery <span id="battery-percent-dash" class="ev-mono" style="color: #38bdf8; margin-left: 4px;">--%</span></span>
+                    <span id="battery-status-dash" class="bento-sw-sub">Memeriksa...</span>
+                  </div>
+                  <button id="switch-dash-bat" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle Battery Saver">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
               </div>
-              <div class="vantage-progress-track">
-                <div id="disk-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
-              </div>
-              <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-                <button id="btn-card-clean-ssd" type="button" class="ev-btn-secondary" style="font-size: 12px; padding: 3px 8px; border-radius: 6px;">Bersihkan SSD</button>
+              <div class="vantage-progress-track" style="height: 3px; margin-top: 10px; opacity: 0.45;">
+                <div id="battery-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
               </div>
             </div>
           </div>
 
-          <!-- 2 Full Width Dashboard Sections -->
-          <div class="vantage-grid-2">
-            <!-- Left: Assistant Ecosystem Controls -->
+          <!-- ROW 2: Service Cards (Left) | Services, Workspaces & Storage (Right) -->
+          <div class="bento-dash-bottom">
+            <!-- Left: Service Cards -->
             <div class="vantage-panel">
-              <div class="vantage-panel-header">
+              <div class="vantage-panel-header" style="margin-bottom: 10px;">
                 <div>
-                  <h3 class="vantage-panel-title">Kontrol Ekosistem Asisten</h3>
-                  <p class="vantage-panel-sub">JARVIS, FAL, FIMY &amp; Guardian (Single-Instance)</p>
+                  <h3 class="vantage-panel-title">Service cards</h3>
+                  <p class="vantage-panel-sub">Kontrol instan JARVIS, FAL, FIMY &amp; Guardian</p>
                 </div>
               </div>
 
-              <div class="space-y-3">
+              <div class="space-y-2.5">
                 <!-- JARVIS Card -->
                 <div class="vantage-item-card">
                   <div style="min-width: 0; flex: 1;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">JARVIS Voice Assistant</span>
+                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">JARVIS</span>
                       <span id="svc-badge-jarvis" class="ev-badge ev-badge-muted">OFF</span>
                     </div>
-                    <p id="svc-meta-jarvis" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Asisten suara • Jendela Arc Reactor HUD otomatis muncul saat aktif</p>
+                    <p id="svc-meta-jarvis" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Voice assistant &amp; Arc Reactor HUD</p>
                   </div>
                   <button id="svc-toggle-jarvis" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle JARVIS">
                     <span class="ev-switch-thumb"></span>
@@ -393,21 +402,20 @@
                         <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FAL (Fun Assistant Land)</span>
                         <span id="svc-badge-fal" class="ev-badge ev-badge-muted">OFF</span>
                       </div>
-                      <p id="svc-meta-fal" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Matte Carbon Dynamic Island &bull; Dojutsu V6 (main.py)</p>
+                      <p id="svc-meta-fal" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Matte Carbon Dynamic Island &bull; Dojutsu V6</p>
                     </div>
                     <button id="svc-toggle-fal" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle FAL">
                       <span class="ev-switch-thumb"></span>
                     </button>
                   </div>
-                  <!-- FAL Notch Actions & Live Config Sync -->
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));">
                     <button type="button" class="ev-btn-secondary rounded px-2.5 py-1 text-xs" data-fal-action="awaken_eyes" title="Aktifkan Dojutsu V6 di Notch FAL">Dojutsu V6</button>
                     <button type="button" class="ev-btn-secondary rounded px-2.5 py-1 text-xs" data-fal-action="show_prayer" title="Buka Jadwal Sholat &amp; Solar Arc di FAL">Prayer Arc</button>
                     <button type="button" class="ev-btn-secondary rounded px-2.5 py-1 text-xs" data-fal-action="show_shelf" title="Buka Drop Shelf di FAL">Drop Shelf</button>
                     <span style="flex: 1;"></span>
-                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="sfx_enabled" aria-pressed="true" title="Toggle Efek Suara FAL">SFX: ON</button>
-                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="prayer_alert_enabled" aria-pressed="true" title="Toggle Pengingat Sholat FAL">Adzan: ON</button>
-                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="fullscreen_autohide" aria-pressed="true" title="Sembunyikan Notch saat Fullscreen">Auto-Hide: ON</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="sfx_enabled" aria-pressed="true">SFX: ON</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="prayer_alert_enabled" aria-pressed="true">Adzan: ON</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="fullscreen_autohide" aria-pressed="true">Auto-Hide: ON</button>
                   </div>
                 </div>
 
@@ -418,7 +426,7 @@
                       <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FIMY (macOS Finder)</span>
                       <span id="svc-badge-fimy" class="ev-badge ev-badge-muted">OFF</span>
                     </div>
-                    <p id="svc-meta-fimy" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Electron taskbar &amp; dock (main.js)</p>
+                    <p id="svc-meta-fimy" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Electron taskbar &amp; dock</p>
                   </div>
                   <button id="svc-toggle-fimy" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle FIMY">
                     <span class="ev-switch-thumb"></span>
@@ -432,40 +440,74 @@
                       <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">EV System Guardian</span>
                       <span id="svc-badge-guardian" class="ev-badge ev-badge-muted">OFF</span>
                     </div>
-                    <p id="svc-meta-guardian" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Daemon pemantau memori &amp; stabilitas laptop</p>
+                    <p id="svc-meta-guardian" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Daemon pemantau memori &amp; stabilitas</p>
                   </div>
                   <button id="svc-toggle-guardian" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle Guardian">
                     <span class="ev-switch-thumb"></span>
                   </button>
                 </div>
               </div>
-              <p id="ecosystem-feedback" class="hidden" style="font-size: 14.5px; color: var(--accent-ev); margin: 4px 0 0 0;" aria-live="polite"></p>
+              <p id="ecosystem-feedback" class="hidden" style="font-size: 13.5px; color: var(--accent-ev); margin: 6px 0 0 0;" aria-live="polite"></p>
             </div>
 
-            <!-- Right: External & USB Devices -->
-            <div class="vantage-panel">
-              <div class="vantage-panel-header">
+            <!-- Right: Services Quick Grid, Storage & External Devices -->
+            <div class="vantage-panel" style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="vantage-panel-header" style="margin-bottom: 0;">
                 <div>
-                  <h3 class="vantage-panel-title">Perangkat Eksternal &amp; USB</h3>
-                  <p class="vantage-panel-sub">Flashdisk, SSD Eksternal &amp; HP terdeteksi otomatis</p>
+                  <h3 class="vantage-panel-title">Services &amp; Workspaces</h3>
+                  <p class="vantage-panel-sub">Preset cepat, penyimpanan &amp; perangkat terhubung</p>
                 </div>
-                <span id="external-devices-count" class="ev-badge ev-badge-muted">0 terhubung</span>
+                <span id="external-devices-count" class="ev-badge ev-badge-muted">0 USB</span>
               </div>
 
-              <div id="external-devices-list" class="space-y-3" style="min-height: 120px;">
-                <div class="vantage-item-card" style="font-size: 17.5px; color: var(--text-muted);">
-                  <span style="width: 8px; height: 8px; border-radius: 9999px; background-color: var(--text-muted); flex-shrink: 0;" aria-hidden="true"></span>
-                  <span>Belum ada perangkat eksternal terhubung. Flashdisk, SSD eksternal, atau HP akan muncul otomatis saat dicolokkan.</span>
+              <!-- 3 Tile Buttons (Mirip Services Tile di Gambar Opsi 1) -->
+              <div class="bento-services-tiles">
+                <button id="preset-work" type="button" class="bento-icon-tile" title="Set daya Balanced &amp; optimasi RAM untuk kerja/riset">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                  <span>Karier &amp; Kerja</span>
+                </button>
+                <button id="preset-coding" type="button" class="bento-icon-tile" title="Buka lingkungan development &amp; scratch">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span>Coding &amp; AI</span>
+                </button>
+                <button id="preset-gaming" type="button" class="bento-icon-tile" title="Aktifkan High Performance &amp; In-Game OSD">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  <span>Gaming &amp; OSD</span>
+                </button>
+              </div>
+
+              <!-- Compact Primary Disk Card -->
+              <div class="vantage-item-card" style="flex-direction: column; align-items: stretch; gap: 8px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Penyimpanan (C:) • <span id="disk-percent-dash" class="ev-mono">--%</span></span>
+                  <span id="disk-free-dash" class="metric-badge">-- GB Bebas</span>
+                </div>
+                <div class="vantage-progress-track">
+                  <div id="disk-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span id="disk-usage-dash" style="font-size: 11.5px; color: var(--text-muted);">NTFS SSD</span>
+                  <div style="display: flex; gap: 6px;">
+                    <button id="btn-card-clean-ram" type="button" class="ev-btn-secondary" style="font-size: 11px; padding: 2px 8px; border-radius: 6px;">Clean RAM</button>
+                    <button id="btn-card-clean-ssd" type="button" class="ev-btn-secondary" style="font-size: 11px; padding: 2px 8px; border-radius: 6px;">Clean SSD</button>
+                  </div>
                 </div>
               </div>
 
-              <!-- Safety Callout Badge -->
-              <div class="vantage-callout vantage-callout-safe">
-                <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 600; margin-bottom: 4px;">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-muted);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <!-- External Devices & Safe Zone -->
+              <div id="external-devices-list" class="space-y-2">
+                <div class="vantage-item-card" style="font-size: 12px; color: var(--text-muted);">
+                  <span style="width: 7px; height: 7px; border-radius: 9999px; background-color: var(--text-muted); flex-shrink: 0;"></span>
+                  <span>Belum ada perangkat USB/eksternal terhubung.</span>
+                </div>
+              </div>
+
+              <div class="vantage-callout vantage-callout-safe" style="margin-top: auto;">
+                <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 600; margin-bottom: 2px; font-size: 12px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #22c55e;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                   <span>No-Delete Zones Protected</span>
                 </div>
-                <p style="margin: 0;">Folder game, SYSTEM JF, PROJECT CODING, dan file pribadi tidak pernah disentuh oleh sistem pembersihan otomatis.</p>
+                <p style="margin: 0; font-size: 11.5px;">Folder game, SYSTEM JF, PROJECT CODING, dan file pribadi selalu aman.</p>
               </div>
             </div>
           </div>
