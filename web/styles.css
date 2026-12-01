@@ -1999,7 +1999,7 @@ html.dark .vantage-card-hero {
   gap: 16px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 780px) {
   .bento-dash-top {
     grid-template-columns: 1fr;
   }

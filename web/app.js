@@ -913,7 +913,7 @@
 
   function renderEcosystemStatus(data) {
     const services = (data && data.services) || {};
-    for (const key of ["jarvis", "fal", "fimy", "guardian"]) {
+    for (const key of ["jarvis", "fal", "guardian"]) {
       const svc = services[key] || {};
       const running = Boolean(svc.running);
       const pids = Array.isArray(svc.pids) ? svc.pids : [];
@@ -1940,7 +1940,7 @@
       });
     });
 
-    for (const key of ["jarvis", "fal", "fimy", "guardian"]) {
+    for (const key of ["jarvis", "fal", "guardian"]) {
       document.getElementById(`svc-toggle-${key}`)?.addEventListener("click", () => toggleService(key));
     }
 
@@ -2127,10 +2127,8 @@
   /* ==================== EV DESK PRO PAYWALL (JARVIS & FAL - RP 39.000) ==================== */
   const EV_PRO_MASTER_KEYS = ["EVDESK-VIP-FAARI", "MFA-EV-2026"];
   let pendingProAction = null;
-  let isOwnerLocalPro = false;
 
   function isEvProUnlocked() {
-    if (isOwnerLocalPro) return true;
     try {
       const k = (localStorage.getItem("evdesk_pro_license") || "").trim().toUpperCase();
       if (!k) return false;
@@ -2172,12 +2170,6 @@
 
   function initEvProPaywall() {
     updateEvProBadgesUI();
-    apiFetch("/api/health").then((h) => {
-      if (h && h.owner_pro === true) {
-        isOwnerLocalPro = true;
-        updateEvProBadgesUI();
-      }
-    }).catch(() => {});
     document.getElementById("btn-ev-pro-status")?.addEventListener("click", () => openEvProModal());
     document.getElementById("btn-ev-pro-close")?.addEventListener("click", closeEvProModal);
     document.getElementById("ev-pro-modal")?.addEventListener("click", (e) => {
