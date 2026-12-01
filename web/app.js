@@ -987,6 +987,10 @@
   }
 
   async function triggerFalAction(action) {
+    if (!isEvProUnlocked()) {
+      openEvProModal(() => triggerFalAction(action));
+      return;
+    }
     const fb = document.getElementById("ecosystem-feedback");
     try {
       const res = await apiFetch("/api/fal/action", {
@@ -1008,6 +1012,10 @@
   }
 
   async function toggleFalConfigKey(key) {
+    if (!isEvProUnlocked()) {
+      openEvProModal(() => toggleFalConfigKey(key));
+      return;
+    }
     const nextVal = !Boolean(currentFalConfig[key]);
     const fb = document.getElementById("ecosystem-feedback");
     try {
@@ -1031,6 +1039,10 @@
   }
 
   async function toggleService(target) {
+    if ((target === "jarvis" || target === "fal") && !isEvProUnlocked()) {
+      openEvProModal(() => toggleService(target));
+      return;
+    }
     if (state.busyServices.has(target)) return;
     const toggleBtn = document.getElementById(`svc-toggle-${target}`);
     const isCurrentlyOn = toggleBtn?.getAttribute("aria-checked") === "true";
@@ -1892,6 +1904,10 @@
     });
 
     document.getElementById("switch-dash-fal-alerts")?.addEventListener("click", (e) => {
+      if (!isEvProUnlocked()) {
+        openEvProModal();
+        return;
+      }
       const nextVal = e.currentTarget?.getAttribute("aria-checked") !== "true";
       updateSmartAutomation({ fal_alerts_enabled: nextVal });
     });
@@ -2104,7 +2120,109 @@
     state.telemetryTimer = window.setInterval(loadTelemetry, TELEMETRY_INTERVAL_MS);
     state.ecosystemTimer = window.setInterval(loadEcosystemStatus, ECOSYSTEM_INTERVAL_MS);
     initTaskbar();
+    initEvProPaywall();
     loadSmartAutomation().catch(() => {});
+  }
+
+  /* ==================== EV DESK PRO PAYWALL (JARVIS & FAL - RP 39.000) ==================== */
+  const EV_PRO_MASTER_KEYS = ["EVDESK-VIP-FAARI", "MFA-EV-2026"];
+  let pendingProAction = null;
+
+  function isEvProUnlocked() {
+    try {
+      const k = (localStorage.getItem("evdesk_pro_license") || "").trim().toUpperCase();
+      if (!k) return false;
+      if (EV_PRO_MASTER_KEYS.includes(k)) return true;
+      return /^EVDESK-PRO-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(k);
+    } catch {
+      return false;
+    }
+  }
+
+  function updateEvProBadgesUI() {
+    const unlocked = isEvProUnlocked();
+    const hdrBtn = document.getElementById("btn-ev-pro-status");
+    const hdrLbl = document.getElementById("ev-pro-header-label");
+    if (hdrBtn) hdrBtn.classList.toggle("is-unlocked", unlocked);
+    if (hdrLbl) hdrLbl.textContent = unlocked ? "PRO Active" : "Rp 39.000";
+
+    document.querySelectorAll(".ev-pro-badge").forEach((el) => {
+      el.classList.toggle("is-unlocked", unlocked);
+      el.textContent = unlocked ? "PRO ACTIVE" : "PRO";
+    });
+  }
+
+  function openEvProModal(onUnlocked = null) {
+    pendingProAction = typeof onUnlocked === "function" ? onUnlocked : null;
+    const modal = document.getElementById("ev-pro-modal");
+    const fb = document.getElementById("ev-pro-feedback");
+    const inp = document.getElementById("ev-pro-key-input");
+    if (fb) { fb.classList.add("hidden"); fb.textContent = ""; }
+    if (inp) inp.value = "";
+    if (modal) modal.classList.remove("hidden");
+    window.setTimeout(() => inp?.focus(), 80);
+  }
+
+  function closeEvProModal() {
+    document.getElementById("ev-pro-modal")?.classList.add("hidden");
+    pendingProAction = null;
+  }
+
+  function initEvProPaywall() {
+    updateEvProBadgesUI();
+    document.getElementById("btn-ev-pro-status")?.addEventListener("click", () => openEvProModal());
+    document.getElementById("btn-ev-pro-close")?.addEventListener("click", closeEvProModal);
+    document.getElementById("ev-pro-modal")?.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "ev-pro-modal") closeEvProModal();
+    });
+
+    document.querySelectorAll("[data-pay-tab]").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        const mode = tabBtn.getAttribute("data-pay-tab");
+        document.querySelectorAll("[data-pay-tab]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-pay-tab") === mode));
+        });
+        document.getElementById("pay-panel-qris")?.classList.toggle("hidden", mode !== "qris");
+        document.getElementById("pay-panel-bca")?.classList.toggle("hidden", mode !== "bca");
+      });
+    });
+
+    document.getElementById("btn-copy-va-bca")?.addEventListener("click", async () => {
+      const va = (document.getElementById("ev-pro-va-number")?.textContent || "").replace(/\s+/g, "");
+      try {
+        await navigator.clipboard.writeText(va);
+        showToast("Nomor Virtual Account BCA disalin.", "ok");
+      } catch {
+        showToast(`VA BCA: ${va}`, "info");
+      }
+    });
+
+    document.getElementById("btn-ev-pro-activate")?.addEventListener("click", () => {
+      const inp = document.getElementById("ev-pro-key-input");
+      const fb = document.getElementById("ev-pro-feedback");
+      const val = (inp?.value || "").trim().toUpperCase();
+      const valid = EV_PRO_MASTER_KEYS.includes(val) || /^EVDESK-PRO-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(val);
+      if (!valid) {
+        if (fb) {
+          fb.className = "";
+          fb.style.color = "#f87171";
+          fb.textContent = "License key tidak valid. Format: EVDESK-PRO-XXXX-XXXX.";
+        }
+        return;
+      }
+      try { localStorage.setItem("evdesk_pro_license", val); } catch {}
+      updateEvProBadgesUI();
+      if (fb) {
+        fb.className = "";
+        fb.style.color = "#4ade80";
+        fb.textContent = "Aktivasi berhasil! JARVIS & FAL PRO kini terbuka selamanya.";
+      }
+      const nextAct = pendingProAction;
+      window.setTimeout(() => {
+        closeEvProModal();
+        if (nextAct) nextAct();
+      }, 900);
+    });
   }
 
   async function loadSmartAutomation() {

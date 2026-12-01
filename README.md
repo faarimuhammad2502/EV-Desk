@@ -36,6 +36,15 @@
 | **System Tray & Global Hotkey** | Minimizes cleanly to the Windows System Tray to conserve GPU/RAM and toggles instantly from anywhere via **`Ctrl + Alt + E`**. |
 | **Hardware & Storage Utilities** | Safe RAM Working-Set trim, `%TEMP%` SSD cleaner with strict **No-Delete Zones**, **EV AI Chat** (Gemini API with automatic fallback), and Mouse Polling / Gamepad Drift Tester. |
 
+| **Security & Privacy Guarantee** | Local-first execution with strict No-Delete Zones. |
+
+---
+
+## EV Desk PRO Tier (JARVIS & FAL)
+
+- **Free & Open-Source Forever:** Bento Dashboard, Live CPU/RAM Charts, Combined Running-Apps Taskbar, Network Speed Monitor, Auto-Power Engine, Borrow Mode (PinLock + Vault), RAM/SSD Cleaner, and Input Hardware Tester.
+- **PRO Tier (Rp 39.000 Lifetime):** Unlocks **JARVIS Voice Assistant (Arc Reactor HUD)** and **FAL Dynamic Island (Dojutsu V6, Notch Actions & Smart Alerts)**. Supports **QRIS** (All E-Wallets/Mobile Banking) and **BCA Virtual Account** activation inside the app.
+
 ---
 
 ## Security & Privacy Guarantee

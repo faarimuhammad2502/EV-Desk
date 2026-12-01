@@ -213,6 +213,10 @@
               <option value="id">Bahasa Indonesia</option>
             </select>
           </label>
+          <button id="btn-ev-pro-status" type="button" class="ev-pro-header-btn" title="Aktivasi EV Desk PRO (JARVIS &amp; FAL)">
+            <span class="ev-pro-badge" style="margin:0;">PRO</span>
+            <span id="ev-pro-header-label">Rp 39.000</span>
+          </button>
           <button id="btn-refresh-all" type="button" class="ev-btn-secondary" style="border-radius: 8px; padding: 6px 12px; font-size: 14.5px;" title="Muat ulang semua data">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"></polyline>
@@ -356,7 +360,7 @@
                 </div>
                 <div class="bento-switch-row">
                   <div class="bento-sw-info">
-                    <span class="bento-sw-name">FAL Smart Alerts</span>
+                    <span class="bento-sw-name">FAL Smart Alerts <span class="ev-pro-badge">PRO</span></span>
                     <span class="bento-sw-sub">Notif RAM/Baterai ke Notch</span>
                   </div>
                   <button id="switch-dash-fal-alerts" type="button" class="ev-switch" role="switch" aria-checked="true" aria-label="Toggle FAL Smart Alerts">
@@ -396,6 +400,7 @@
                   <div style="min-width: 0; flex: 1;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">JARVIS</span>
+                      <span class="ev-pro-badge" id="pro-badge-jarvis">PRO</span>
                       <span id="svc-badge-jarvis" class="ev-badge ev-badge-muted">OFF</span>
                     </div>
                     <p id="svc-meta-jarvis" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Voice assistant &amp; Arc Reactor HUD</p>
@@ -411,6 +416,7 @@
                     <div style="min-width: 0; flex: 1;">
                       <div style="display: flex; align-items: center; gap: 8px;">
                         <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FAL (Fun Assistant Land)</span>
+                        <span class="ev-pro-badge" id="pro-badge-fal">PRO</span>
                         <span id="svc-badge-fal" class="ev-badge ev-badge-muted">OFF</span>
                       </div>
                       <p id="svc-meta-fal" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Matte Carbon Dynamic Island &bull; Dojutsu V6</p>
@@ -1637,6 +1643,87 @@
         <button id="btn-borrow-recovery" type="button" class="ev-btn-secondary">Buka</button>
       </div>
       <div id="borrow-recovery-new" class="borrow-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== EV DESK PRO PAYWALL & PAYMENT MODAL ==================== -->
+  <div id="ev-pro-modal" class="ev-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ev-pro-modal-title">
+    <div class="ev-modal-card ev-pro-modal-card">
+      <div class="ev-modal-header" style="border-bottom: 1px solid var(--border-subtle); padding: 16px 20px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <h3 id="ev-pro-modal-title" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary);">EV Desk PRO</h3>
+            <span class="ev-pro-badge">PRO</span>
+          </div>
+          <p style="margin: 3px 0 0 0; font-size: 12px; color: var(--text-muted);">Buka akses penuh JARVIS Voice Assistant &amp; FAL Dynamic Island</p>
+        </div>
+        <button id="btn-ev-pro-close" type="button" class="ev-btn-secondary" style="border-radius: 8px; padding: 4px 10px; font-size: 15px;" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Price Banner -->
+        <div class="ev-pro-price-box">
+          <div>
+            <div style="font-size: 11px; font-weight: 700; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.05em;">Lifetime License</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--text-primary); font-family: var(--font-family-mono);">Rp 39.000</div>
+          </div>
+          <ul style="margin: 0; padding-left: 16px; font-size: 11.5px; color: var(--text-secondary); line-height: 1.55;">
+            <li>JARVIS Voice &amp; Arc Reactor HUD</li>
+            <li>FAL Dynamic Island, Dojutsu V6 &amp; Smart Alerts</li>
+            <li>Sekali bayar, aktif selamanya di perangkat Anda</li>
+          </ul>
+        </div>
+
+        <!-- Payment Tabs: QRIS vs VA BCA -->
+        <div class="ev-segment-group" style="display: grid; grid-template-columns: 1fr 1fr; width: 100%;" role="tablist">
+          <button id="tab-pay-qris" type="button" class="ev-segment-btn" aria-pressed="true" data-pay-tab="qris">QRIS (Semua E-Wallet/Bank)</button>
+          <button id="tab-pay-bca" type="button" class="ev-segment-btn" aria-pressed="false" data-pay-tab="bca">Virtual Account BCA</button>
+        </div>
+
+        <!-- Panel 1: QRIS -->
+        <div id="pay-panel-qris" class="ev-pro-pay-panel">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div class="ev-pro-qr-box" aria-label="QRIS Code Rp 39.000">
+              <svg width="104" height="104" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="29" height="29" rx="2" fill="#ffffff"/>
+                <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm14-2h7v7h-7V3zm2 2v3h3V5h-3zM3 19h7v7H3v-7zm2 2v3h3v-3H5z" fill="#0B0C0E"/>
+                <path d="M12 3h2v2h-2V3zm4 0h2v4h-2V3zm-4 4h2v2h-2V7zm2 2h4v2h-4V9zm-2 3h2v4h-2v-4zm4 1h3v2h-3v-2zm5-1h2v3h-2v-3zm-9 4h2v2h-2v-2zm3 1h3v3h-3v-3zm4 0h2v2h-2v-2zm2 3h3v2h-3v-2zm-9 3h2v3h-2v-3zm3 1h2v2h-2v-2zm4-1h2v3h-2v-3zm3 2h2v2h-2v-2z" fill="#0B0C0E"/>
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 180px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Scan QRIS — Rp 39.000</div>
+              <p style="font-size: 11.5px; color: var(--text-muted); margin: 0 0 8px 0; line-height: 1.45;">
+                Mendukung GoPay, OVO, DANA, ShopeePay, LinkAja, BCA Mobile, Mandiri, dan BRI.
+              </p>
+              <span class="ev-badge ev-badge-muted" style="font-size: 10.5px;">Merchant: EV Desk Digital • MFA-EV</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: VA BCA -->
+        <div id="pay-panel-bca" class="ev-pro-pay-panel hidden">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-size: 12.5px; font-weight: 700; color: var(--text-primary);">BCA Virtual Account</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1);">
+              <span id="ev-pro-va-number" class="ev-mono" style="font-size: 15px; font-weight: 700; color: #38bdf8; letter-spacing: 0.05em;">3901 0812 8899 2026</span>
+              <button id="btn-copy-va-bca" type="button" class="ev-btn-secondary" style="font-size: 11.5px; padding: 4px 10px; border-radius: 6px;">Salin VA</button>
+            </div>
+            <p style="font-size: 11.5px; color: var(--text-muted); margin: 0; line-height: 1.45;">
+              Transfer tepat <strong>Rp 39.000</strong> lewat m-BCA (m-Transfer &rarr; BCA Virtual Account) atau ATM BCA.
+            </p>
+          </div>
+        </div>
+
+        <!-- License Key Input -->
+        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+          <label for="ev-pro-key-input" style="font-size: 11.5px; font-weight: 600; color: var(--text-secondary);">Sudah bayar? Masukkan License Key Aktivasi:</label>
+          <div style="display: flex; gap: 8px;">
+            <input id="ev-pro-key-input" class="borrow-input ev-mono" style="flex: 1; text-transform: uppercase;" placeholder="EVDESK-PRO-XXXX-XXXX" autocomplete="off" />
+            <button id="btn-ev-pro-activate" type="button" class="ev-btn-primary" style="border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700;">Aktivasi</button>
+          </div>
+          <div id="ev-pro-feedback" class="hidden" style="font-size: 12px; margin-top: 2px;"></div>
+        </div>
+      </div>
     </div>
   </div>
 
