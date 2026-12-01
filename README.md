@@ -36,11 +36,6 @@ Zero-registry, zero-admin guest isolation with PBKDF2-HMAC-SHA256 PIN protection
 
 ![EV Desk Borrow Mode and Encrypted Vault](assets/showcase/borrow-vault.png)
 
-### 3. All-in-One PRO Activation (QRIS & BCA Virtual Account)
-A single **Rp 39.000** lifetime license unlocks **JARVIS**, **FAL Dynamic Island**, **Asisten AI EV**, **Borrow Mode & Brankas**, and **Game Boost + Auto Power**.
-
-![EV Desk PRO Activation Modal](assets/showcase/pro-modal.png)
-
 ---
 
 ## Core Capabilities
