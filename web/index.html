@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="ev-token" content="">
+  <title>EV Desk - Hardware &amp; Assistant Console</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/x-icon" href="/assets/ev-desk-luxury-v4.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/ev-icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/ev-icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/ev-icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/ev-icon-192.png">
+  <meta name="theme-color" content="#202020">
+  <meta name="application-name" content="EV Desk">
+  <link rel="stylesheet" href="/tailwind.css">
+  <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/borrow.css">
+</head>
+<body>
+  <!-- EV Desk Grand Lenovo-Style Boot Splash Screen -->
+  <div id="ev-splash-screen" class="ev-splash-overlay" role="dialog" aria-modal="true" aria-label="EV Desk Startup">
+    <audio id="ev-splash-audio" src="/assets/ev-desk-startup.wav" preload="auto"></audio>
+    <div class="ev-splash-content">
+      <div class="ev-splash-emblem-wrap">
+        <div class="ev-splash-glow"></div>
+        <img src="/assets/ev-desk-luxury-v4.png" alt="EV Desk Logo" class="ev-splash-logo" width="240" height="240">
+      </div>
+      <div class="ev-splash-text-wrap">
+        <h1 class="ev-splash-title">EV Desk</h1>
+        <p class="ev-splash-tagline">Lenovo Companion • Intelligent Control System</p>
+      </div>
+      <div class="ev-splash-loader-wrap">
+        <div class="ev-splash-bar-track">
+          <div id="ev-splash-bar-fill" class="ev-splash-bar-fill"></div>
+        </div>
+        <div id="ev-splash-status" class="ev-splash-status">Memulai modul sistem...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MyDockFinder Style Left-Edge Hover Trigger Zone -->
+  <div id="sidebar-hover-trigger" class="sidebar-hover-trigger" title="Arahkan kursor ke tepi kiri untuk memunculkan menu EV Desk"></div>
+
+  <!-- Token Warning Banner -->
+  <div id="token-warning-banner" class="hidden" role="alert" style="border-bottom: 1px solid rgba(245, 158, 11, 0.4); background-color: rgba(245, 158, 11, 0.1); padding: 10px 24px; font-size: 15.5px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+      <p id="token-warning-text" class="ev-text-primary" style="font-weight: 500; margin: 0;">
+        Token sesi server lokal tidak ditemukan. Jalankan EV Desk lewat shortcut EV Desk atau app.py untuk menyambungkan telemetri hardware.
+      </p>
+      <span class="ev-mono ev-text-muted" style="font-size: 14.5px;">CSP Localhost Auth</span>
+    </div>
+  </div>
+
+  <div class="vantage-shell">
+    <!-- Lenovo Vantage Style Left Sidebar (MyDockFinder Auto-Hide Floating Overlay) -->
+    <aside class="vantage-sidebar" aria-label="Menu navigasi Lenovo Vantage">
+      <div style="display: flex; flex-direction: column;">
+        <!-- Brand Header with Collapse Toggle -->
+        <div class="vantage-brand" style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+            <img src="/assets/ev-icon.png" width="34" height="34" alt="EV Desk" fetchpriority="high" class="vantage-brand-img">
+            <div class="vantage-brand-meta">
+              <div class="vantage-brand-title-row">
+                <span class="vantage-brand-title">EV Desk</span>
+                <span class="vantage-brand-tag">PRO</span>
+              </div>
+              <p class="vantage-brand-sub">IdeaPad Slim 3 Console</p>
+            </div>
+          </div>
+          <button id="btn-collapse-sidebar" type="button" class="vantage-collapse-btn" title="Sembunyikan Sidebar (Ctrl+B)" aria-label="Sembunyikan Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Lenovo Vantage Grouped Navigation Menu -->
+        <nav class="vantage-nav-list" role="tablist" aria-label="Menu Lenovo Vantage EV Desk">
+          <!-- SECTION 1: SISTEM & PERFORMA -->
+          <div class="vantage-nav-section-title">Sistem &amp; Performa</div>
+          <button id="nav-dashboard" type="button" class="vantage-nav-btn active" data-page="dashboard" role="tab" aria-selected="true" aria-controls="view-dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>Dashboard Utama</span>
+          </button>
+
+          <button id="nav-telemetry" type="button" class="vantage-nav-btn" data-page="telemetry" role="tab" aria-selected="false" aria-controls="view-telemetry">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Telemetri Hardware</span>
+          </button>
+
+          <button id="nav-gaming" type="button" class="vantage-nav-btn" data-page="gaming" role="tab" aria-selected="false" aria-controls="view-gaming">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ev);" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span style="flex: 1;">Game Boost</span>
+            <span id="badge-gaming-nav" class="vantage-nav-badge" style="background-color: var(--bg-well); color: var(--text-muted);">OFF</span>
+          </button>
+
+          <!-- SECTION 2: DIAGNOSTIK & HARDWARE -->
+          <div class="vantage-nav-section-title">Diagnostik &amp; Pemeliharaan</div>
+          <button id="nav-input-test" type="button" class="vantage-nav-btn" data-page="input-test" role="tab" aria-selected="false" aria-controls="view-input-test">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+              <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 12h10M6 16h.01M18 16h.01"></path>
+            </svg>
+            <span>Uji Input (Mouse, Keyboard, Stick)</span>
+          </button>
+
+          <button id="nav-boost" type="button" class="vantage-nav-btn" data-page="boost" role="tab" aria-selected="false" aria-controls="view-boost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Smart Boost &amp; Safe</span>
+          </button>
+
+          <button id="nav-logs" type="button" class="vantage-nav-btn" data-page="logs" role="tab" aria-selected="false" aria-controls="view-logs">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span>Log Aktivitas Sistem</span>
+          </button>
+
+          <!-- SECTION 3: KEAMANAN -->
+          <div class="vantage-nav-section-title">Keamanan</div>
+          <button id="nav-borrow" type="button" class="vantage-nav-btn" data-page="borrow" role="tab" aria-selected="false" aria-controls="view-borrow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span style="flex: 1;">Borrow Mode &amp; Brankas</span>
+            <span id="badge-borrow-nav" class="vantage-nav-badge" style="background-color: var(--bg-well); color: var(--text-muted);">OFF</span>
+          </button>
+
+          <!-- SECTION 4: ASISTEN EV -->
+          <div class="vantage-nav-section-title">Asisten Virtual</div>
+          <button id="nav-chat" type="button" class="vantage-nav-btn" data-page="chat" role="tab" aria-selected="false" aria-controls="view-chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Asisten AI EV</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer Controls -->
+      <div class="vantage-sidebar-footer">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 16px; color: var(--text-muted);">
+          <span id="conn-badge" class="ev-badge ev-badge-ok" style="padding: 2px 8px; font-size: 16px;">
+            <span id="conn-dot" style="width: 6px; height: 6px; border-radius: 9999px; background-color: var(--bar-ok);" aria-hidden="true"></span>
+            <span id="conn-label">127.0.0.1:19840</span>
+          </span>
+          <span class="ev-mono">Win11</span>
+        </div>
+
+        <button id="btn-open-antigravity" type="button" class="ev-btn-secondary" style="width: 100%; border-radius: 8px; padding: 7px 10px; font-size: 14.5px; font-weight: 600;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>Buka Antigravity</span>
+        </button>
+
+        <button id="btn-theme-toggle" type="button" class="ev-btn-secondary" style="width: 100%; border-radius: 8px; padding: 6px 12px; font-size: 14.5px; justify-content: space-between;" aria-pressed="true" aria-label="Ganti tema Terang atau Gelap">
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <svg id="icon-theme-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+            </svg>
+            <svg id="icon-theme-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="theme-toggle-label">Mode Terang</span>
+          </span>
+          <span class="ev-mono" style="font-size: 15.5px; color: var(--text-muted); text-transform: uppercase;">Tema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Vantage Main Content Area (Full Screen Immersion) -->
+    <div class="vantage-content-area">
+      <!-- Vantage Top Header Strip -->
+      <header class="vantage-header">
+        <div class="vantage-header-title" style="display: flex; align-items: center; gap: 14px;">
+          <!-- macOS Traffic Lights Window Controls -->
+          <div class="macos-traffic-lights" title="Kontrol Jendela macOS">
+            <button id="btn-macos-close" type="button" class="macos-btn macos-close" title="Tutup Jendela (Close)" aria-label="Close Window"></button>
+            <button id="btn-macos-minimize" type="button" class="macos-btn macos-minimize" title="Kecilkan Jendela (Minimize)" aria-label="Minimize Window"></button>
+            <button id="btn-macos-maximize" type="button" class="macos-btn macos-maximize" title="Layar Penuh / Perbesar (Maximize)" aria-label="Maximize Window"></button>
+          </div>
+
+          <button id="btn-toggle-sidebar" type="button" class="vantage-hamburger-btn" title="Kunci / Buka Kunci Sidebar (Ctrl+B)" aria-label="Toggle Sidebar Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 id="vantage-active-title">Dashboard Utama</h1>
+          <span id="gaming-mode-topbar" class="hidden vantage-status-badge" style="display: none; font-size: 13px; font-weight: 600;"></span>
+        </div>
+
+        <div class="vantage-header-controls">
+          <label class="ev-language-control" for="language-select">
+            <span>Bahasa</span>
+            <select id="language-select" aria-label="Bahasa">
+              <option value="system">Sesuai sistem (English)</option>
+              <option value="en">English</option>
+              <option value="id">Bahasa Indonesia</option>
+            </select>
+          </label>
+          <button id="btn-refresh-all" type="button" class="ev-btn-secondary" style="border-radius: 8px; padding: 6px 12px; font-size: 14.5px;" title="Muat ulang semua data">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Segarkan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast Feedback -->
+      <div id="action-toast" class="hidden" style="padding: 12px 24px 0 24px;" role="status" aria-live="polite">
+        <div id="action-toast-inner" class="ev-well" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; font-size: 15.5px; border-radius: 8px; border-color: rgba(0, 120, 212, 0.35);">
+          <span id="action-toast-text"></span>
+          <button id="btn-dismiss-toast" type="button" class="ev-btn-secondary" style="padding: 2px 8px; font-size: 16px;">Tutup</button>
+        </div>
+      </div>
+
+      <!-- MAIN VIEWS (Lenovo Vantage Full-Screen Panels) -->
+      <main class="vantage-main">
+
+        <!-- ==================== VIEW 1: DASHBOARD UTAMA ==================== -->
+        <div id="view-dashboard" class="vantage-view active" role="tabpanel">
+          <!-- Hero System Status Card -->
+          <div class="vantage-card-hero">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                  <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0;">Lenovo IdeaPad Slim 3</h2>
+                  <span class="vantage-status-badge"><span class="vantage-status-dot"></span>Kondisi Prima</span>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin: 0;">Sistem stabil, aman, dan siap untuk produktivitas maupun gaming ringan.</p>
+              </div>
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <button id="btn-dash-clean-ram" type="button" class="ev-btn-secondary" title="Bebaskan cache RAM dan working set">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                  <span>Bersihkan RAM</span>
+                </button>
+                <button id="btn-dash-clean-ssd" type="button" class="ev-btn-secondary" title="Bersihkan file sementara %TEMP% dengan aman">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                  </svg>
+                  <span>Bersihkan SSD</span>
+                </button>
+                <button id="btn-quick-game-mode" type="button" class="ev-btn-secondary" title="Buka Pengaturan Game Boost">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  <span>Game Boost</span>
+                </button>
+              </div>
+            </div>
+            <!-- 1-Click Smart Workspaces Bar -->
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;">
+              <span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Smart Workspace:</span>
+              <button id="preset-work" type="button" class="ev-segment-btn" style="font-size: 11.5px; padding: 4px 10px;" title="Set daya Balanced &amp; optimasi RAM untuk kerja/riset">
+                💼 Karier &amp; Kerja
+              </button>
+              <button id="preset-coding" type="button" class="ev-segment-btn" style="font-size: 11.5px; padding: 4px 10px;" title="Buka lingkungan development &amp; scratch">
+                💻 Coding &amp; AI
+              </button>
+              <button id="preset-gaming" type="button" class="ev-segment-btn" style="font-size: 11.5px; padding: 4px 10px;" title="Aktifkan High Performance &amp; In-Game OSD">
+                🎮 Gaming &amp; OSD
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Bento KPI Metric Cards -->
+          <div class="vantage-grid-4">
+            <!-- RAM Card -->
+            <div class="vantage-card">
+              <div class="metric-header">
+                <span class="metric-label">Memori (RAM)</span>
+                <span class="metric-badge" id="ram-avail-dash">-- GB Bebas</span>
+              </div>
+              <div class="metric-value-row">
+                <span id="ram-percent-dash" class="metric-number">--%</span>
+                <span id="ram-usage-dash" class="metric-sub">-- / -- GB</span>
+              </div>
+              <div class="vantage-progress-track">
+                <div id="ram-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
+              </div>
+              <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+                <button id="btn-card-clean-ram" type="button" class="ev-btn-secondary" style="font-size: 12px; padding: 3px 8px; border-radius: 6px;">Bersihkan RAM</button>
+              </div>
+            </div>
+
+            <!-- CPU Card -->
+            <div class="vantage-card">
+              <div class="metric-header">
+                <span class="metric-label">Prosesor (CPU)</span>
+                <span class="metric-badge" id="cpu-cores-dash">-- Cores</span>
+              </div>
+              <div class="metric-value-row">
+                <span id="cpu-percent-dash" class="metric-number">--%</span>
+                <span id="cpu-freq-dash" class="metric-sub">-- MHz</span>
+              </div>
+              <div class="vantage-progress-track">
+                <div id="cpu-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Battery Card -->
+            <div class="vantage-card">
+              <div class="metric-header">
+                <span class="metric-label">Baterai &amp; Daya</span>
+                <span class="metric-badge" id="battery-status-dash">Memeriksa...</span>
+              </div>
+              <div class="metric-value-row">
+                <span id="battery-percent-dash" class="metric-number">--%</span>
+                <span class="metric-sub" id="power-plan-label-dash">Balanced</span>
+              </div>
+              <div class="vantage-progress-track">
+                <div id="battery-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Primary Disk Card -->
+            <div class="vantage-card">
+              <div class="metric-header">
+                <span class="metric-label">Penyimpanan (C:)</span>
+                <span class="metric-badge" id="disk-free-dash">-- GB Bebas</span>
+              </div>
+              <div class="metric-value-row">
+                <span id="disk-percent-dash" class="metric-number">--%</span>
+                <span id="disk-usage-dash" class="metric-sub">NTFS SSD</span>
+              </div>
+              <div class="vantage-progress-track">
+                <div id="disk-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
+              </div>
+              <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+                <button id="btn-card-clean-ssd" type="button" class="ev-btn-secondary" style="font-size: 12px; padding: 3px 8px; border-radius: 6px;">Bersihkan SSD</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Full Width Dashboard Sections -->
+          <div class="vantage-grid-2">
+            <!-- Left: Assistant Ecosystem Controls -->
+            <div class="vantage-panel">
+              <div class="vantage-panel-header">
+                <div>
+                  <h3 class="vantage-panel-title">Kontrol Ekosistem Asisten</h3>
+                  <p class="vantage-panel-sub">JARVIS, FAL, FIMY &amp; Guardian (Single-Instance)</p>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <!-- JARVIS Card -->
+                <div class="vantage-item-card">
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">JARVIS Voice Assistant</span>
+                      <span id="svc-badge-jarvis" class="ev-badge ev-badge-muted">OFF</span>
+                    </div>
+                    <p id="svc-meta-jarvis" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Asisten suara • Jendela Arc Reactor HUD otomatis muncul saat aktif</p>
+                  </div>
+                  <button id="svc-toggle-jarvis" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle JARVIS">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
+
+                <!-- FAL Card -->
+                <div class="vantage-item-card">
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FAL (Fun Assistant Land)</span>
+                      <span id="svc-badge-fal" class="ev-badge ev-badge-muted">OFF</span>
+                    </div>
+                    <p id="svc-meta-fal" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Dynamic Island overlay (main.py)</p>
+                  </div>
+                  <button id="svc-toggle-fal" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle FAL">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
+
+                <!-- FIMY Card -->
+                <div class="vantage-item-card">
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FIMY (macOS Finder)</span>
+                      <span id="svc-badge-fimy" class="ev-badge ev-badge-muted">OFF</span>
+                    </div>
+                    <p id="svc-meta-fimy" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Electron taskbar &amp; dock (main.js)</p>
+                  </div>
+                  <button id="svc-toggle-fimy" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle FIMY">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
+
+                <!-- Guardian Card -->
+                <div class="vantage-item-card">
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">EV System Guardian</span>
+                      <span id="svc-badge-guardian" class="ev-badge ev-badge-muted">OFF</span>
+                    </div>
+                    <p id="svc-meta-guardian" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Daemon pemantau memori &amp; stabilitas laptop</p>
+                  </div>
+                  <button id="svc-toggle-guardian" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle Guardian">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
+              </div>
+              <p id="ecosystem-feedback" class="hidden" style="font-size: 14.5px; color: var(--accent-ev); margin: 4px 0 0 0;" aria-live="polite"></p>
+            </div>
+
+            <!-- Right: External & USB Devices -->
+            <div class="vantage-panel">
+              <div class="vantage-panel-header">
+                <div>
+                  <h3 class="vantage-panel-title">Perangkat Eksternal &amp; USB</h3>
+                  <p class="vantage-panel-sub">Flashdisk, SSD Eksternal &amp; HP terdeteksi otomatis</p>
+                </div>
+                <span id="external-devices-count" class="ev-badge ev-badge-muted">0 terhubung</span>
+              </div>
+
+              <div id="external-devices-list" class="space-y-3" style="min-height: 120px;">
+                <div class="vantage-item-card" style="font-size: 17.5px; color: var(--text-muted);">
+                  <span style="width: 8px; height: 8px; border-radius: 9999px; background-color: var(--text-muted); flex-shrink: 0;" aria-hidden="true"></span>
+                  <span>Belum ada perangkat eksternal terhubung. Flashdisk, SSD eksternal, atau HP akan muncul otomatis saat dicolokkan.</span>
+                </div>
+              </div>
+
+              <!-- Safety Callout Badge -->
+              <div class="vantage-callout vantage-callout-safe">
+                <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 600; margin-bottom: 4px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-muted);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  <span>No-Delete Zones Protected</span>
+                </div>
+                <p style="margin: 0;">Folder game, SYSTEM JF, PROJECT CODING, dan file pribadi tidak pernah disentuh oleh sistem pembersihan otomatis.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2: TELEMETRI HARDWARE ==================== -->
+        <div id="view-telemetry" class="vantage-view" role="tabpanel">
+          <div class="vantage-panel">
+            <div class="vantage-panel-header">
+              <div>
+                <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0; font-family: var(--font-family-display);">Telemetri Hardware Komprehensif</h2>
+                <p id="telemetry-updated" class="ev-mono" style="font-size: 12.5px; color: var(--text-muted); margin: 3px 0 0 0;">Memuat metrik perangkat...</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 12.5px; color: var(--text-muted);">Skema Daya:</span>
+                <div class="ev-segment-group" role="group" aria-label="Mode daya Windows">
+                  <button id="btn-plan-saver" type="button" class="ev-segment-btn" data-plan="power_saver">Saver</button>
+                  <button id="btn-plan-balanced" type="button" class="ev-segment-btn" data-plan="balanced">Balanced</button>
+                  <button id="btn-plan-perf" type="button" class="ev-segment-btn" data-plan="high_performance">Performance</button>
+                </div>
+              </div>
+            </div>
+            <p id="power-plan-note" style="font-size: 14.5px; color: var(--text-muted); margin: 0;"></p>
+
+            <div id="telemetry-error" class="hidden vantage-callout" style="border-color: rgba(223, 107, 107, 0.4); background-color: rgba(223, 107, 107, 0.08);">
+              <p id="telemetry-error-text" style="color: var(--status-danger); font-weight: 600; margin: 0;">Gagal membaca sensor telemetri.</p>
+              <button id="btn-retry-telemetry" type="button" class="ev-btn-secondary" style="margin-top: 8px; padding: 4px 10px; font-size: 14.5px;">Coba Lagi</button>
+            </div>
+
+            <!-- RAM Breakdown & Processes + CPU/Battery Deep Dive -->
+            <div class="vantage-grid-3-2">
+              <!-- Left: RAM & Processes -->
+              <div class="vantage-card" style="min-height: auto; gap: 14px;">
+                <div>
+                  <div class="metric-header">
+                    <span class="metric-label">Memori RAM Fisik</span>
+                    <span id="ram-percent" class="metric-number">--%</span>
+                  </div>
+                  <div class="vantage-progress-track" style="margin-bottom: 12px;">
+                    <div id="ram-bar" class="vantage-progress-fill" style="width: 0%"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 14.5px; color: var(--text-secondary);" class="ev-mono">
+                    <span id="ram-usage">-- / -- GB Terpakai</span>
+                    <span id="ram-avail" style="color: var(--accent-ev); font-weight: 600;">-- GB Bebas</span>
+                  </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <span class="metric-label">Top 8 Proses (Penggunaan RSS)</span>
+                    <button id="btn-toggle-procs" type="button" class="ev-btn-secondary" style="padding: 2px 8px; font-size: 16px;" aria-expanded="true">Sembunyikan</button>
+                  </div>
+                  <div id="ram-procs-wrap" class="vantage-table-container">
+                    <div class="vantage-table-scroll">
+                      <table class="vantage-table">
+                        <thead>
+                          <tr>
+                            <th>PID</th>
+                            <th>Nama Proses</th>
+                            <th style="text-align: right;">RSS (MB)</th>
+                            <th style="text-align: right;">%</th>
+                          </tr>
+                        </thead>
+                        <tbody id="ram-procs-body" class="ev-mono">
+                          <tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 16px;">Memuat daftar proses...</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: CPU & Battery Deep Dive -->
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- CPU Info -->
+                <div class="vantage-card" style="min-height: auto;">
+                  <div class="metric-header">
+                    <span class="metric-label">Prosesor (CPU)</span>
+                    <span id="cpu-percent" class="metric-number">--%</span>
+                  </div>
+                  <div class="vantage-progress-track" style="margin-bottom: 12px;">
+                    <div id="cpu-bar" class="vantage-progress-fill" style="width: 0%"></div>
+                  </div>
+                  <div class="space-y-2 ev-mono" style="font-size: 14.5px; color: var(--text-secondary);">
+                    <div style="display: flex; justify-content: space-between;">
+                      <span>Core Logical/Physical:</span>
+                      <span id="cpu-cores" style="color: var(--text-primary); font-weight: 600;">--</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                      <span>Frekuensi Saat Ini:</span>
+                      <span id="cpu-freq" style="color: var(--text-primary); font-weight: 600;">-- MHz</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Battery Info & Wear Level -->
+                <div class="vantage-card" style="min-height: auto; flex: 1;">
+                  <div>
+                    <div class="metric-header">
+                      <span class="metric-label">Baterai &amp; Pengisian Daya</span>
+                      <span id="battery-percent" class="metric-number">--</span>
+                    </div>
+                    <p id="battery-status" style="font-size: 13.5px; color: var(--text-primary); font-weight: 600; margin: 4px 0 2px 0;">Memeriksa status daya...</p>
+                    <p id="battery-detail" style="font-size: 12px; color: var(--text-muted); margin: 0;"></p>
+                  </div>
+                  <!-- Battery Health & Wear Level Specs -->
+                  <div class="space-y-2 ev-mono" style="font-size: 12px; color: var(--text-secondary); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+                    <div style="display: flex; justify-content: space-between;">
+                      <span>Kesehatan Baterai (Health):</span>
+                      <span id="battery-health-val" style="color: #34d399; font-weight: 700;">--%</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                      <span>Kapasitas Penuh / Desain:</span>
+                      <span id="battery-capacity-val" style="color: var(--text-primary); font-weight: 600;">-- / -- mWh</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                      <span>Siklus Pengisian (Cycle):</span>
+                      <span id="battery-cycle-val" style="color: var(--text-primary); font-weight: 600;">-- Siklus</span>
+                    </div>
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-muted); padding-top: 8px; border-top: 1px solid var(--border-subtle); margin-top: 8px;">
+                    Controller: Lenovo IdeaPad Slim 3 • ATL Lithium-Ion
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Disks Grid -->
+            <div style="margin-top: 8px;">
+              <h3 class="metric-label" style="margin-bottom: 12px;">Penyimpanan Internal &amp; Partisi Disk</h3>
+              <div id="disks-list" class="vantage-grid-3">
+                <div class="vantage-item-card" style="font-size: 17.5px; color: var(--text-muted);">Memuat partisi disk...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 3: GAME BOOST & GAMING MODE ==================== -->
+                <div id="view-gaming" class="vantage-view" role="tabpanel">
+          <!-- Game Boost Hero Banner -->
+          <div class="vantage-card-hero" style="padding: 16px 20px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+              <div style="max-width: 680px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                  <div style="padding: 8px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.06); color: var(--text-primary); border: 1px solid var(--border-subtle);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  </div>
+                  <div>
+                    <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0; font-family: var(--font-family-display);">EV Game Boost &amp; Mode Gaming</h2>
+                    <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Hardware Profile &amp; Save Game Sentinel • Lenovo IdeaPad Slim 3</p>
+                  </div>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Profil daya Windows saat ini diset ke <strong style="color: var(--text-primary);">Balanced (Stabil &amp; Dingin)</strong>. Mode Gaming berada dalam status standby (OFF) sesuai kebutuhan harian Faari, dan dapat dinyalakan sewaktu-waktu bila ingin alokasi prioritas hardware maksimal.
+                </p>
+              </div>
+
+              <!-- Main Gaming Switch Button -->
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                <button id="btn-toggle-game-boost" type="button" class="ev-btn-secondary" style="padding: 9px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; gap: 8px;" aria-checked="false">
+                  <span id="gaming-switch-indicator" style="width: 8px; height: 8px; border-radius: 9999px; background-color: #8e8e8e;"></span>
+                  <span id="gaming-switch-label">AKTIFKAN MODE GAMING</span>
+                </button>
+                <span id="gaming-status-hint" style="font-size: 11.5px; color: var(--text-muted);">Status: Standby (Default OFF)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento Grid Row 1: 3 Core Pillars -->
+          <div class="vantage-grid-3">
+            <!-- 1. Power Plan Balance -->
+            <div class="vantage-card" style="gap: 10px; padding: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Skema Daya Windows 11</h3>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                Menjaga temperatur CPU &amp; kipas laptop IdeaPad Slim 3 tetap tenang dan hening saat tidak bermain game. Efisiensi baterai dan kinerja berada pada titik optimal.
+              </p>
+              <div class="vantage-callout" style="font-size: 12px; padding: 8px 12px; border-radius: 6px;">
+                GUID: <strong style="color: var(--text-primary); font-weight: 700;">381b4222-Balanced (Aktif)</strong>
+              </div>
+            </div>
+
+            <!-- 2. One-Click RAM Trim -->
+            <div class="vantage-card" style="gap: 10px; padding: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Pembersih RAM Standby</h3>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                Membebaskan memori kerja dari cache Windows yang tidak terpakai tanpa menutup aplikasi aktif, memberikan ruang lebih lega untuk multitasking Faari.
+              </p>
+              <button id="btn-quick-ram-trim" type="button" class="ev-btn-secondary" style="width: 100%; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; margin-top: auto;">
+                Bersihkan Memori RAM Sekarang
+              </button>
+            </div>
+
+            <!-- 3. Protected Game Directories -->
+            <div class="vantage-card" style="gap: 10px; padding: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Save Games Aman 100%</h3>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                Folder game di D:\GAMES, C:\Games, Save Games (KONAMI, Electronic Arts, ROUGHTALE8) dilindungi oleh aturan ketat No-Delete Zone permanen EV.
+              </p>
+              <div class="vantage-callout" style="padding: 8px 12px; font-size: 12px; border-radius: 6px;">
+                <strong style="color: var(--text-primary);">STATUS: TERLINDUNGI &amp; AMAN</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento Grid Row 2: Hardware Specs & Game Directory Catalog -->
+          <div class="vantage-grid-2">
+            <!-- Hardware Architecture Specs -->
+            <div class="vantage-card" style="gap: 12px; padding: 16px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                  <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Profil Arsitektur &amp; Termal Lenovo IdeaPad Slim 3</h3>
+                </div>
+                <span class="vantage-status-badge"><span class="vantage-status-dot"></span>HARDWARE OK</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div class="vantage-metric-box" style="padding: 10px 12px;">
+                  <span class="vantage-metric-label">Profil Termal Kipas</span>
+                  <span class="vantage-metric-val" style="font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-top: 2px;">Intelligent Cooling</span>
+                  <span style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">Otomatis hening &amp; adaptif</span>
+                </div>
+                <div class="vantage-metric-box" style="padding: 10px 12px;">
+                  <span class="vantage-metric-label">Arsitektur Memori</span>
+                  <span class="vantage-metric-val" style="font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-top: 2px;">Dual-Channel LPDDR5</span>
+                  <span style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">Shared VRAM Siap</span>
+                </div>
+                <div class="vantage-metric-box" style="padding: 10px 12px;">
+                  <span class="vantage-metric-label">Resolusi &amp; Refresh Layar</span>
+                  <span class="vantage-metric-val" style="font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-top: 2px;">1920 × 1080 @ 60Hz</span>
+                  <span style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">FHD IPS Fluent Display</span>
+                </div>
+                <div class="vantage-metric-box" style="padding: 10px 12px;">
+                  <span class="vantage-metric-label">Prioritas I/O Disk Storage</span>
+                  <span class="vantage-metric-val" style="font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-top: 2px;">NVMe SSD Fast I/O</span>
+                  <span style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">Zero Latency Bottleneck</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game Catalog & Sentinel Directory -->
+            <div class="vantage-card" style="gap: 16px; padding: 24px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <h3 style="font-size: 21px; font-weight: 700; color: var(--text-primary); margin: 0;">Direktori Game &amp; Proyek Terpantau</h3>
+                </div>
+                <span class="vantage-status-badge"><span class="vantage-status-dot"></span>4 FOLDER TERKUNCI</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="vantage-item-card" style="padding: 12px 16px;">
+                  <div>
+                    <h4 style="font-size: 17.5px; font-weight: 700; color: var(--text-primary); margin: 0;">ROUGHTALE8</h4>
+                    <p style="font-size: 14.5px; color: var(--text-muted); margin: 2px 0 0 0;">Proyek Game Orisinal Siklus ke-8 • scratch\roughtale8</p>
+                  </div>
+                  <span class="vantage-status-badge">LORE &amp; SAVE LOCKED</span>
+                </div>
+                <div class="vantage-item-card" style="padding: 12px 16px;">
+                  <div>
+                    <h4 style="font-size: 17.5px; font-weight: 700; color: var(--text-primary); margin: 0;">D:\GAMES</h4>
+                    <p style="font-size: 14.5px; color: var(--text-muted); margin: 2px 0 0 0;">Drive D Repository Game Laptop IdeaPad</p>
+                  </div>
+                  <span class="vantage-status-badge">NO-DELETE ZONE</span>
+                </div>
+                <div class="vantage-item-card" style="padding: 12px 16px;">
+                  <div>
+                    <h4 style="font-size: 17.5px; font-weight: 700; color: var(--text-primary); margin: 0;">KONAMI &amp; Electronic Arts</h4>
+                    <p style="font-size: 14.5px; color: var(--text-muted); margin: 2px 0 0 0;">Documents\KONAMI &amp; Documents\Electronic Arts</p>
+                  </div>
+                  <span class="vantage-status-badge">SAFE BOUNDARY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- In-Game OSD HUD Feature Card -->
+          <div class="vantage-card" style="margin-top: 14px; padding: 16px 20px; gap: 12px; border-left: 3px solid #0078d4;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="padding: 10px; border-radius: 8px; background-color: rgba(96, 205, 255, 0.10); color: #60cdff; border: 1px solid rgba(96, 205, 255, 0.22);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                </div>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">In-Game HUD Overlay (OSD di Kiri Atas Layar)</h3>
+                    <span id="badge-overlay-status" class="vantage-status-badge">STANDBY</span>
+                  </div>
+                  <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">
+                    Menampilkan <strong>FPS, Latensi, CPU %, RAM &amp; Status Mode</strong> di pojok kiri atas layar game. Otomatis muncul hanya saat Faari mengklik jendela game aktif, dan 100% tembus klik (zero lag).
+                  </p>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <button id="btn-toggle-overlay" type="button" class="ev-btn-secondary" style="padding: 8px 16px; font-size: 12.5px; font-weight: 600; border-radius: 6px; gap: 8px;">
+                  <span id="overlay-switch-dot" style="width: 8px; height: 8px; border-radius: 9999px; background-color: #8e8e8e;"></span>
+                  <span id="overlay-toggle-text">Nyalakan OSD Overlay</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 4: SMART BOOST & SISTEM ==================== -->
+        <div id="view-boost" class="vantage-view" role="tabpanel">
+          <div class="vantage-panel" style="padding: 18px 22px; display: flex; flex-direction: column; gap: 14px;">
+            <div class="vantage-panel-header" style="margin-bottom: 0;">
+              <div>
+                <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0; font-family: var(--font-family-display);">Smart Boost &amp; Safe System Maintenance</h2>
+                <p id="guardian-meta" style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Terhubung dengan ev-system-guardian daemon lokal Windows 11</p>
+              </div>
+              <span id="guardian-badge" class="vantage-status-badge" style="font-size: 11.5px; font-weight: 600;"><span class="vantage-status-dot"></span>Memeriksa...</span>
+            </div>
+
+            <!-- No-Delete Zones Callout -->
+            <div class="vantage-callout vantage-callout-safe" style="padding: 12px 16px;">
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 700; margin-bottom: 6px; font-size: 13.5px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>Aturan Ketat No-Delete Zones (Safety Boundaries):</span>
+              </div>
+              <p style="margin: 0; line-height: 1.5; font-size: 12.5px; color: var(--text-secondary);">
+                Folder yang dilarang keras dihapus: <code>Documents\PROJECT CODING</code>, <code>Documents\SYSTEM JF</code> (JARVIS, FAL, FIMY), <code>Pictures\Foto Pribadi &amp; Wisuda</code>, Save Games (KONAMI, Electronic Arts, Spider-Man, CPY_SAVES, My Games, D:\GAMES, C:\Games), dokumen CV, dan folder tugas. Pembersihan <code>%TEMP%</code> hanya memproses file berusia lebih dari 15 menit.
+              </p>
+            </div>
+
+            <!-- Controls -->
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+              <label for="chk-clean-temp" style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-primary);">
+                <input id="chk-clean-temp" type="checkbox" style="width: 16px; height: 16px; accent-color: #0078d4;">
+                <span>Sertakan pembersihan folder sementara (%TEMP% &gt; 15 menit)</span>
+              </label>
+
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <button id="btn-boost-preview" type="button" class="ev-btn-secondary" style="border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600;">
+                  Pratinjau Boost (Dry Run)
+                </button>
+                <button id="btn-boost-run" type="button" class="ev-btn-primary" style="border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: 600;">
+                  Jalankan Smart Boost
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Log -->
+            <div id="boost-result" class="ev-well hidden" style="padding: 14px; font-size: 13px;" aria-live="polite"></div>
+
+            <!-- System Maintenance Architecture Cards (Row 1 Bento) -->
+            <div class="vantage-grid-3">
+              <div class="vantage-card" style="padding: 16px; gap: 10px;">
+                <span style="color: var(--text-primary); font-size: 14.5px; font-weight: 700;">Pilar 1: RAM Working Set</span>
+                <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">Mengosongkan memory pages tidak aktif ke disk cache tanpa mematikan aplikasi kerja Faari.</p>
+                <div class="vantage-callout" style="font-size: 12px; padding: 6px 10px; margin-top: auto;">Win32 EmptyWorkingSet API</div>
+              </div>
+              <div class="vantage-card" style="padding: 16px; gap: 10px;">
+                <span style="color: var(--text-primary); font-size: 14.5px; font-weight: 700;">Pilar 2: Temp Cache Filter</span>
+                <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">Membersihkan residu installer dan crash dump lama (&gt; 15 menit) tanpa menyentuh file sistem.</p>
+                <div class="vantage-callout" style="font-size: 12px; padding: 6px 10px; margin-top: auto;">Age Filter &gt; 15m Safe</div>
+              </div>
+              <div class="vantage-card" style="padding: 16px; gap: 10px;">
+                <span style="color: var(--text-primary); font-size: 14.5px; font-weight: 700;">Pilar 3: System Stability</span>
+                <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">Proteksi 100% pada proses inti Windows, driver audio Realtek, display, dan antarmuka aktif.</p>
+                <div class="vantage-callout" style="font-size: 12px; padding: 6px 10px; margin-top: auto;">Zero-Crash Certified</div>
+              </div>
+            </div>
+
+            <!-- Bento Row 2: Daemon Status & Audit Trail Info -->
+            <div class="vantage-grid-2">
+              <div class="vantage-card" style="padding: 16px; gap: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Status Guardian Daemon (Win11)</h3>
+                  <span class="vantage-status-badge"><span class="vantage-status-dot"></span>RUNNING SILENT</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                  <div class="vantage-metric-box" style="padding: 10px 12px;">
+                    <span class="vantage-metric-label">Memory Footprint</span>
+                    <span class="vantage-metric-val" style="font-size: 14.5px; font-weight: 700; color: var(--text-primary);">&lt; 15 MB RAM</span>
+                  </div>
+                  <div class="vantage-metric-box" style="padding: 10px 12px;">
+                    <span class="vantage-metric-label">Mode Pemantauan</span>
+                    <span class="vantage-metric-val" style="font-size: 14.5px; font-weight: 700; color: var(--text-primary);">Hardware &amp; SSD</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vantage-card" style="padding: 16px; gap: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Integritas &amp; Transparansi Sistem</h3>
+                  <span class="vantage-status-badge"><span class="vantage-status-dot"></span>AUDITED</span>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                  Setiap proses pembersihan mencatat jumlah file yang dipangkas dan total memori yang berhasil dilegakan. Tidak ada tindakan latar belakang diam-diam yang menghapus berkas penting Faari.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW: BORROW MODE & BRANKAS ==================== -->
+        <div id="view-borrow" class="vantage-view" role="tabpanel">
+          <div class="vantage-panel" style="padding: 18px 22px; display: flex; flex-direction: column; gap: 14px;">
+            <div class="vantage-panel-header" style="margin-bottom: 0;">
+              <div>
+                <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0; font-family: var(--font-family-display);">Borrow Mode &amp; Brankas</h2>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Batasi laptop ke Chrome &amp; Office saat dipinjam. Tanpa registry, tanpa admin.</p>
+              </div>
+              <span id="borrow-status-badge" class="vantage-status-badge" style="font-size: 11.5px; font-weight: 600;"><span class="vantage-status-dot"></span>Memeriksa...</span>
+            </div>
+
+            <div class="vantage-callout" style="padding: 12px 16px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary);">
+              Mode ini hidup hanya selama EV Desk berjalan. Kalau EV Desk ditutup atau laptop restart, semuanya kembali normal sendiri — tidak ada yang tertinggal di sistem.
+            </div>
+
+            <div class="vantage-grid-2">
+              <div class="vantage-card" style="padding: 16px; gap: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Mode Pinjam</h3>
+                  <span id="borrow-mode-pill" class="vantage-status-badge">OFF</span>
+                </div>
+                <p id="borrow-mode-text" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; margin: 0;">
+                  Saat aktif: Explorer, Win+R, Win+X, Task Manager, CMD, PowerShell, regedit, Settings, dan installer ditutup. Yang tersisa hanya Chrome, Word, Excel, PowerPoint.
+                </p>
+                <div id="borrow-pin-setup" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
+                  <input id="borrow-new-pin" class="borrow-input" type="password" inputmode="numeric" maxlength="12" placeholder="Buat PIN (4-12 digit)" autocomplete="new-password">
+                  <input id="borrow-new-pin2" class="borrow-input" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN" autocomplete="new-password">
+                </div>
+                <div id="borrow-enable-row" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <button id="btn-borrow-enable" type="button" class="ev-btn-primary" style="border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: 600;">
+                    Aktifkan Mode Pinjam
+                  </button>
+                  <span id="borrow-enable-hint" style="font-size: 12px; color: var(--text-muted);"></span>
+                </div>
+              </div>
+
+              <div class="vantage-card" style="padding: 16px; gap: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Brankas</h3>
+                  <span id="borrow-vault-pill" class="vantage-status-badge">TERBUKA</span>
+                </div>
+                <div id="borrow-vault-path" class="ev-mono" style="font-size: 11.5px; color: var(--text-muted); word-break: break-all;"></div>
+                <div id="borrow-vault-meta" style="font-size: 12.5px; color: var(--text-secondary);"></div>
+                <input id="borrow-vault-pass" class="borrow-input" type="password" placeholder="Password brankas (min. 8 karakter)" autocomplete="new-password">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button id="btn-vault-lock" type="button" class="ev-btn-primary" style="border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600;">Kunci Brankas</button>
+                  <button id="btn-vault-unlock" type="button" class="ev-btn-secondary" style="border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600;">Buka Brankas</button>
+                  <button id="btn-vault-open" type="button" class="ev-btn-secondary" style="border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600;">Buka Folder</button>
+                  <button id="btn-vault-cancel" type="button" class="ev-btn-secondary hidden" style="border-radius: 6px; padding: 8px 16px; font-size: 13px;">Batalkan</button>
+                </div>
+                <div id="borrow-vault-progress" class="hidden">
+                  <div class="borrow-progress"><div id="borrow-vault-bar"></div></div>
+                  <div id="borrow-vault-stage" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="borrow-recovery-card" class="vantage-callout vantage-callout-safe hidden" style="padding: 14px 16px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Kode recovery — tampil sekali, catat sekarang</div>
+              <div id="borrow-recovery-code" class="ev-mono" style="font-size: 21px; letter-spacing: 3px; color: var(--text-primary);"></div>
+              <p style="font-size: 12px; color: var(--text-secondary); margin: 6px 0 8px 0;">Kalau PIN lupa, kode ini yang membuka. Tidak ditampilkan lagi.</p>
+              <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-primary); cursor: pointer;">
+                <input id="borrow-recovery-ack" type="checkbox" style="width: 15px; height: 15px;">
+                <span>Saya sudah mencatat kode ini</span>
+              </label>
+            </div>
+
+            <div class="vantage-card" style="padding: 16px; gap: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Aktivitas Guard</h3>
+                <span id="borrow-guard-meta" style="font-size: 11.5px; color: var(--text-muted);"></span>
+              </div>
+              <div id="borrow-events" class="ev-well" style="max-height: 190px; overflow: auto; padding: 10px; font-size: 11.5px; font-family: var(--font-family-mono); color: var(--text-secondary); line-height: 1.6;">Tidak ada aktivitas.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 5: LOG AKTIVITAS HARIAN ==================== -->
+        <div id="view-logs" class="vantage-view" role="tabpanel">
+          <div class="vantage-panel">
+            <div class="vantage-panel-header">
+              <div>
+                <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin: 0;">Log Aktivitas Harian</h2>
+                <p id="logs-subtitle" style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Kemarin &amp; Hari Ini (Windows, JARVIS, Guardian, Proyek)</p>
+              </div>
+
+              <!-- Time Range Selector -->
+              <div class="ev-segment-group" role="group" aria-label="Rentang waktu log">
+                <button id="btn-range-all" type="button" class="ev-segment-btn" data-range="all">Semua</button>
+                <button id="btn-range-today" type="button" class="ev-segment-btn" data-range="today">Hari Ini</button>
+                <button id="btn-range-yesterday" type="button" class="ev-segment-btn" data-range="yesterday">Kemarin</button>
+              </div>
+            </div>
+
+            <!-- Source Filter Pills -->
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);">
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;" role="group" aria-label="Filter sumber log">
+                <button type="button" class="ev-segment-btn" style="padding: 3px 8px; font-size: 12px;" data-source="all">Semua</button>
+                <button type="button" class="ev-segment-btn" style="padding: 3px 8px; font-size: 12px;" data-source="windows_event">Windows</button>
+                <button type="button" class="ev-segment-btn" style="padding: 3px 8px; font-size: 12px;" data-source="jarvis">JARVIS</button>
+                <button type="button" class="ev-segment-btn" style="padding: 3px 8px; font-size: 12px;" data-source="guardian">Guardian</button>
+                <button type="button" class="ev-segment-btn" style="padding: 3px 8px; font-size: 12px;" data-source="projects">Proyek</button>
+              </div>
+              <span id="logs-count" class="ev-mono" style="font-size: 11.5px; color: var(--text-muted);">0 entri</span>
+            </div>
+
+            <div id="logs-warnings" class="hidden vantage-callout" style="border-color: rgba(245, 158, 11, 0.4); background-color: rgba(245, 158, 11, 0.1);"></div>
+
+            <!-- Full-Height Logs List -->
+            <div id="logs-list" class="vantage-logs-scroll" aria-live="polite">
+              <div class="vantage-item-card" style="justify-content: center; color: var(--text-muted); font-size: 15.5px;">Memuat log aktivitas...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 6: ASISTEN AI EV ==================== -->
+        <div id="view-chat" class="vantage-view" role="tabpanel">
+          <div class="vantage-panel vantage-chat-container">
+            <div class="vantage-panel-header">
+              <div>
+                <h2 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0;">Asisten Virtual EV (Central Brain)</h2>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Konsul telemetri, kesehatan hardware, dan arah ekosistem bersama EV</p>
+              </div>
+              <span id="chat-model-badge" class="ev-badge ev-badge-muted">Siap</span>
+            </div>
+
+            <!-- Chat History Area -->
+            <div id="chat-history" class="vantage-chat-history" role="log" aria-live="polite">
+              <div style="border-radius: 8px; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--text-secondary);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                  <span style="font-weight: 700; color: var(--text-primary);">EV</span>
+                  <span class="ev-mono" style="font-size: 11.5px; color: var(--text-muted);">Central Command</span>
+                </div>
+                <p style="margin: 0;">Halo Faari! EV siap bantu cek kondisi laptop Lenovo IdeaPad Slim 3, analisis performa Game Boost, pantau log harian, atau kendalikan layanan ekosistem.</p>
+              </div>
+            </div>
+
+            <div id="chat-config-note" class="hidden vantage-callout" style="border-color: rgba(245, 158, 11, 0.4); background-color: rgba(245, 158, 11, 0.1); margin-bottom: 10px;">
+              Mode standby offline: variabel lingkungan <span class="ev-mono" style="font-weight: 600;">GEMINI_API_KEY</span> belum disetel pada proses ini. Setel API key di Windows environment lalu restart EV Desk untuk menghubungkan model Gemini.
+            </div>
+
+            <!-- Chat Input Form -->
+            <form id="chat-form" class="space-y-3">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <label for="chk-include-telemetry" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; color: var(--text-secondary);">
+                  <input id="chk-include-telemetry" type="checkbox" checked style="width: 14px; height: 14px; accent-color: var(--accent-ev);">
+                  <span>Sertakan data sensor RAM, CPU, dan status Game Boost saat bertanya</span>
+                </label>
+              </div>
+
+              <div style="display: flex; gap: 10px;">
+                <label for="chat-input" class="sr-only">Pesan untuk EV</label>
+                <textarea id="chat-input" rows="2" placeholder="Tanya EV soal kondisi RAM, game boost, atau langkah kerja..." class="ev-well" style="flex: 1; resize: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: var(--text-primary);"></textarea>
+                <button id="btn-chat-send" type="submit" class="ev-btn-primary" style="border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; flex-shrink: 0; align-self: flex-end;">
+                  Kirim
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+<!-- ==================== VIEW 7: UJI INPUT & KONTROL (MOUSE, KEYBOARD, GAMEPAD) ==================== -->
+        <div id="view-input-test" class="vantage-view" role="tabpanel">
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+
+            <!-- Header & Lenovo Vantage Sub-Navigation Selector -->
+            <div class="vantage-panel" style="padding: 14px 18px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <h2 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0; font-family: var(--font-display);">Diagnostik &amp; Uji Input Perangkat</h2>
+                  <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Uji presisi mouse, fungsi tombol keyboard laptop &amp; eksternal, serta analog stick drift gamepad tanpa aplikasi pihak ketiga.</p>
+                </div>
+                <!-- Sub-nav Tabs -->
+                <div class="input-subnav-group" role="tablist" aria-label="Pilih Jenis Pengujian Input">
+                  <button type="button" class="input-subnav-btn active" data-tab="mouse" role="tab" aria-selected="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="7"></rect><line x1="12" y1="6" x2="12" y2="10"></line></svg>
+                    <span>Uji Mouse</span>
+                  </button>
+                  <button type="button" class="input-subnav-btn" data-tab="keyboard" role="tab" aria-selected="false">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 12h10M6 16h.01M18 16h.01"></path></svg>
+                    <span>Uji Keyboard</span>
+                  </button>
+                  <button type="button" class="input-subnav-btn" data-tab="gamepad" role="tab" aria-selected="false">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"></rect><path d="M6 12h4m-2-2v4"></path><circle cx="17" cy="10" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="17" cy="14" r="1"></circle></svg>
+                    <span>Uji Gamepad</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== TAB 1: UJI MOUSE ==================== -->
+            <div id="tab-input-mouse" class="input-tab-panel active">
+              <div class="vantage-panel" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="vantage-panel-header" style="margin-bottom: 0;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ev);" aria-hidden="true">
+                      <rect x="5" y="2" width="14" height="20" rx="7"></rect>
+                      <line x1="12" y1="6" x2="12" y2="10"></line>
+                    </svg>
+                    <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">Sensor Mouse &amp; Polling Rate</h3>
+                  </div>
+                  <button id="btn-reset-mouse-test" type="button" class="ev-btn-secondary" style="padding: 4px 10px; font-size: 12px;">Reset Tes Mouse</button>
+                </div>
+
+                <!-- Mouse Metrics Row -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Polling Rate (Hz)</span>
+                    <span id="mouse-hz-val" class="vantage-metric-val ev-mono" style="font-size: 18px;">0 <span style="font-size: 11.5px; font-weight: 400; color: var(--text-muted);">Hz</span></span>
+                    <span id="mouse-hz-peak" class="ev-mono" style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">Puncak: 0 Hz</span>
+                  </div>
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Stabilitas Sensor</span>
+                    <span id="mouse-stability-val" class="vantage-metric-val ev-mono" style="font-size: 18px;">100%</span>
+                    <span id="mouse-jitter-label" class="ev-badge ev-badge-ok" style="font-size: 11px; margin-top: 2px; padding: 1px 6px;">Halus</span>
+                  </div>
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Kecepatan Gerak</span>
+                    <span id="mouse-speed-val" class="vantage-metric-val ev-mono" style="font-size: 18px;">0 <span style="font-size: 11.5px; font-weight: 400; color: var(--text-muted);">px/s</span></span>
+                    <span id="mouse-coords" class="ev-mono" style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">ΔX: 0, ΔY: 0</span>
+                  </div>
+                </div>
+
+                <!-- Mouse Click Diagnostics & Counter -->
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Uji Switch &amp; Penghitung Klik (Click Counter):</span>
+                    <span id="mouse-switch-health" class="ev-badge ev-badge-ok" style="font-size: 14px;">Switch Normal (0 Double-Click)</span>
+                  </div>
+
+                  <!-- Mouse Buttons Visualizer with Live Counts -->
+                  <div style="display: grid; grid-template-columns: 1.2fr 1fr 1.2fr 1fr 1fr; gap: 10px;">
+                    <div id="mouse-btn-left" class="mouse-btn-pill" style="text-align: center; padding: 12px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); cursor: pointer;">
+                      <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary);">Klik Kiri (L)</div>
+                      <div id="mouse-count-left" class="ev-mono" style="font-size: 20px; font-weight: 700; color: var(--accent-ev); margin-top: 2px;">0</div>
+                    </div>
+                    <div id="mouse-btn-mid" class="mouse-btn-pill" style="text-align: center; padding: 12px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); cursor: pointer;">
+                      <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary);">Roda (M)</div>
+                      <div id="mouse-count-mid" class="ev-mono" style="font-size: 20px; font-weight: 700; color: var(--accent-ev); margin-top: 2px;">0</div>
+                    </div>
+                    <div id="mouse-btn-right" class="mouse-btn-pill" style="text-align: center; padding: 12px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); cursor: pointer;">
+                      <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary);">Klik Kanan (R)</div>
+                      <div id="mouse-count-right" class="ev-mono" style="font-size: 20px; font-weight: 700; color: var(--accent-ev); margin-top: 2px;">0</div>
+                    </div>
+                    <div id="mouse-btn-back" class="mouse-btn-pill" style="text-align: center; padding: 12px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); cursor: pointer;">
+                      <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary);">Samping 1</div>
+                      <div id="mouse-count-back" class="ev-mono" style="font-size: 20px; font-weight: 700; color: var(--accent-ev); margin-top: 2px;">0</div>
+                    </div>
+                    <div id="mouse-btn-fwd" class="mouse-btn-pill" style="text-align: center; padding: 12px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); cursor: pointer;">
+                      <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary);">Samping 2</div>
+                      <div id="mouse-count-fwd" class="ev-mono" style="font-size: 20px; font-weight: 700; color: var(--accent-ev); margin-top: 2px;">0</div>
+                    </div>
+                  </div>
+
+                  <!-- Live Speed CPS & Total Row -->
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <div class="vantage-metric-box" style="padding: 10px 14px;">
+                      <span class="vantage-metric-label">Total Klik Mouse</span>
+                      <span id="mouse-total-clicks" class="vantage-metric-val ev-mono" style="font-size: 22px;">0 <span style="font-size: 14px; font-weight: 400; color: var(--text-muted);">kali</span></span>
+                    </div>
+                    <div class="vantage-metric-box" style="padding: 10px 14px;">
+                      <span class="vantage-metric-label">Kecepatan Klik (CPS)</span>
+                      <span id="mouse-cps-val" class="vantage-metric-val ev-mono" style="font-size: 22px;">0 <span style="font-size: 14px; font-weight: 400; color: var(--text-muted);">CPS</span></span>
+                    </div>
+                    <div class="vantage-metric-box" style="padding: 10px 14px;">
+                      <span class="vantage-metric-label">Rekor Kecepatan</span>
+                      <span id="mouse-peak-cps" class="vantage-metric-val ev-mono" style="font-size: 22px;">0 <span style="font-size: 14px; font-weight: 400; color: var(--text-muted);">CPS</span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Interactive Drawing & Motion Track Canvas -->
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 15.5px; color: var(--text-muted);">
+                    <span>Kanvas Uji Kehalusan Gerak Sensor:</span>
+                    <span id="mouse-event-count" class="ev-mono">0 sampel</span>
+                  </div>
+                  <div style="position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-subtle); background: rgba(0, 0, 0, 0.35);">
+                    <canvas id="mouse-track-canvas" width="900" height="220" style="display: block; width: 100%; height: 220px; cursor: crosshair;"></canvas>
+                    <div id="mouse-canvas-hint" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: rgba(255, 255, 255, 0.3); font-size: 17px;">
+                      Gerakkan kursor secara memutar/cepat di area ini untuk menguji sensor
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== TAB 2: UJI KEYBOARD (LAPTOP & EKSTERNAL) ==================== -->
+            <div id="tab-input-keyboard" class="input-tab-panel">
+              <div class="vantage-panel" style="display: flex; flex-direction: column; gap: 18px;">
+                <div class="vantage-panel-header" style="margin-bottom: 0;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ev);" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                      <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 12h10M6 16h.01M18 16h.01"></path>
+                    </svg>
+                    <div>
+                      <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0;">Uji Fungsi Keyboard (Laptop &amp; Eksternal)</h3>
+                      <p style="font-size: 14.5px; color: var(--text-muted); margin: 3px 0 0 0;">Tekan sembarang tombol di keyboard. Tombol yang berfungsi normal akan menyala hijau (lulus tes).</p>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button id="btn-reset-keyboard-test" type="button" class="ev-btn-secondary" style="padding: 6px 14px; font-size: 15px;">Reset Tes Keyboard</button>
+                  </div>
+                </div>
+
+                <!-- Keyboard KPI Metrics Row -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Tombol Terakhir</span>
+                    <span id="kb-last-key" class="vantage-metric-val ev-mono" style="font-size: 22px;">--</span>
+                    <span id="kb-last-code" class="ev-mono" style="font-size: 13.5px; color: var(--text-muted); margin-top: 2px;">Kode: --</span>
+                  </div>
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Progres Tombol Teruji</span>
+                    <span id="kb-tested-count" class="vantage-metric-val ev-mono" style="font-size: 22px;">0 / 84</span>
+                    <div class="vantage-progress-track" style="margin-top: 6px; height: 6px;">
+                      <div id="kb-tested-bar" class="vantage-progress-fill" style="width: 0%; background-color: #10b981;"></div>
+                    </div>
+                  </div>
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Simultan (Rollover)</span>
+                    <span id="kb-rollover-val" class="vantage-metric-val ev-mono" style="font-size: 22px;">0 <span style="font-size: 14px; font-weight: 400; color: var(--text-muted);">tombol</span></span>
+                    <span id="kb-peak-rollover" class="ev-mono" style="font-size: 13.5px; color: var(--text-muted); margin-top: 2px;">Puncak: 0 tombol</span>
+                  </div>
+                  <div class="vantage-metric-box">
+                    <span class="vantage-metric-label">Status Anti-Ghosting</span>
+                    <span id="kb-ghosting-badge" class="ev-badge ev-badge-ok" style="font-size: 14px; margin-top: 4px; padding: 3px 10px;">Siap Uji</span>
+                    <span style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Deteksi Tombol Macet</span>
+                  </div>
+                </div>
+
+                <!-- Full Interactive Keyboard Visualizer (IdeaPad 75% Layout) -->
+                <div class="kb-board" tabindex="0" id="kb-interactive-board" style="outline: none;">
+                  <!-- Row 1: Function Keys -->
+                  <div class="kb-row">
+                    <div id="kb-key-Escape" class="kb-key" data-key="Escape"><span>Esc</span></div>
+                    <div style="width: 8px;"></div>
+                    <div id="kb-key-F1" class="kb-key" data-key="F1"><span>F1</span><span class="kb-sub">🔉</span></div>
+                    <div id="kb-key-F2" class="kb-key" data-key="F2"><span>F2</span><span class="kb-sub">🔊</span></div>
+                    <div id="kb-key-F3" class="kb-key" data-key="F3"><span>F3</span><span class="kb-sub">🎙️</span></div>
+                    <div id="kb-key-F4" class="kb-key" data-key="F4"><span>F4</span><span class="kb-sub">☀️-</span></div>
+                    <div style="width: 8px;"></div>
+                    <div id="kb-key-F5" class="kb-key" data-key="F5"><span>F5</span><span class="kb-sub">☀️+</span></div>
+                    <div id="kb-key-F6" class="kb-key" data-key="F6"><span>F6</span><span class="kb-sub">💻</span></div>
+                    <div id="kb-key-F7" class="kb-key" data-key="F7"><span>F7</span><span class="kb-sub">✈️</span></div>
+                    <div id="kb-key-F8" class="kb-key" data-key="F8"><span>F8</span><span class="kb-sub">🔒</span></div>
+                    <div style="width: 8px;"></div>
+                    <div id="kb-key-F9" class="kb-key" data-key="F9"><span>F9</span><span class="kb-sub">⚙️</span></div>
+                    <div id="kb-key-F10" class="kb-key" data-key="F10"><span>F10</span><span class="kb-sub">📷</span></div>
+                    <div id="kb-key-F11" class="kb-key" data-key="F11"><span>F11</span></div>
+                    <div id="kb-key-F12" class="kb-key" data-key="F12"><span>F12</span></div>
+                    <div style="width: 8px;"></div>
+                    <div id="kb-key-PrintScreen" class="kb-key" data-key="PrintScreen"><span>PrtSc</span></div>
+                    <div id="kb-key-Insert" class="kb-key" data-key="Insert"><span>Ins</span></div>
+                    <div id="kb-key-Delete" class="kb-key" data-key="Delete"><span>Del</span></div>
+                  </div>
+
+                  <!-- Row 2: Numbers -->
+                  <div class="kb-row">
+                    <div id="kb-key-Backquote" class="kb-key" data-key="Backquote"><span>~</span><span class="kb-sub">`</span></div>
+                    <div id="kb-key-Digit1" class="kb-key" data-key="Digit1"><span>!</span><span class="kb-sub">1</span></div>
+                    <div id="kb-key-Digit2" class="kb-key" data-key="Digit2"><span>@</span><span class="kb-sub">2</span></div>
+                    <div id="kb-key-Digit3" class="kb-key" data-key="Digit3"><span>#</span><span class="kb-sub">3</span></div>
+                    <div id="kb-key-Digit4" class="kb-key" data-key="Digit4"><span>$</span><span class="kb-sub">4</span></div>
+                    <div id="kb-key-Digit5" class="kb-key" data-key="Digit5"><span>%</span><span class="kb-sub">5</span></div>
+                    <div id="kb-key-Digit6" class="kb-key" data-key="Digit6"><span>^</span><span class="kb-sub">6</span></div>
+                    <div id="kb-key-Digit7" class="kb-key" data-key="Digit7"><span>&amp;</span><span class="kb-sub">7</span></div>
+                    <div id="kb-key-Digit8" class="kb-key" data-key="Digit8"><span>*</span><span class="kb-sub">8</span></div>
+                    <div id="kb-key-Digit9" class="kb-key" data-key="Digit9"><span>(</span><span class="kb-sub">9</span></div>
+                    <div id="kb-key-Digit0" class="kb-key" data-key="Digit0"><span>)</span><span class="kb-sub">0</span></div>
+                    <div id="kb-key-Minus" class="kb-key" data-key="Minus"><span>_</span><span class="kb-sub">-</span></div>
+                    <div id="kb-key-Equal" class="kb-key" data-key="Equal"><span>+</span><span class="kb-sub">=</span></div>
+                    <div id="kb-key-Backspace" class="kb-key kb-key-w2" data-key="Backspace"><span>⌫ Backspace</span></div>
+                    <div id="kb-key-Home" class="kb-key" data-key="Home"><span>Home</span></div>
+                  </div>
+
+                  <!-- Row 3: QWERTY -->
+                  <div class="kb-row">
+                    <div id="kb-key-Tab" class="kb-key kb-key-w15" data-key="Tab"><span>Tab ⇥</span></div>
+                    <div id="kb-key-KeyQ" class="kb-key" data-key="KeyQ"><span>Q</span></div>
+                    <div id="kb-key-KeyW" class="kb-key" data-key="KeyW"><span>W</span></div>
+                    <div id="kb-key-KeyE" class="kb-key" data-key="KeyE"><span>E</span></div>
+                    <div id="kb-key-KeyR" class="kb-key" data-key="KeyR"><span>R</span></div>
+                    <div id="kb-key-KeyT" class="kb-key" data-key="KeyT"><span>T</span></div>
+                    <div id="kb-key-KeyY" class="kb-key" data-key="KeyY"><span>Y</span></div>
+                    <div id="kb-key-KeyU" class="kb-key" data-key="KeyU"><span>U</span></div>
+                    <div id="kb-key-KeyI" class="kb-key" data-key="KeyI"><span>I</span></div>
+                    <div id="kb-key-KeyO" class="kb-key" data-key="KeyO"><span>O</span></div>
+                    <div id="kb-key-KeyP" class="kb-key" data-key="KeyP"><span>P</span></div>
+                    <div id="kb-key-BracketLeft" class="kb-key" data-key="BracketLeft"><span>{</span><span class="kb-sub">[</span></div>
+                    <div id="kb-key-BracketRight" class="kb-key" data-key="BracketRight"><span>}</span><span class="kb-sub">]</span></div>
+                    <div id="kb-key-Backslash" class="kb-key kb-key-w15" data-key="Backslash"><span>|</span><span class="kb-sub">\</span></div>
+                    <div id="kb-key-PageUp" class="kb-key" data-key="PageUp"><span>PgUp</span></div>
+                  </div>
+
+                  <!-- Row 4: Home Row -->
+                  <div class="kb-row">
+                    <div id="kb-key-CapsLock" class="kb-key kb-key-w175" data-key="CapsLock"><span>Caps Lock</span></div>
+                    <div id="kb-key-KeyA" class="kb-key" data-key="KeyA"><span>A</span></div>
+                    <div id="kb-key-KeyS" class="kb-key" data-key="KeyS"><span>S</span></div>
+                    <div id="kb-key-KeyD" class="kb-key" data-key="KeyD"><span>D</span></div>
+                    <div id="kb-key-KeyF" class="kb-key" data-key="KeyF"><span>F</span></div>
+                    <div id="kb-key-KeyG" class="kb-key" data-key="KeyG"><span>G</span></div>
+                    <div id="kb-key-KeyH" class="kb-key" data-key="KeyH"><span>H</span></div>
+                    <div id="kb-key-KeyJ" class="kb-key" data-key="KeyJ"><span>J</span></div>
+                    <div id="kb-key-KeyK" class="kb-key" data-key="KeyK"><span>K</span></div>
+                    <div id="kb-key-KeyL" class="kb-key" data-key="KeyL"><span>L</span></div>
+                    <div id="kb-key-Semicolon" class="kb-key" data-key="Semicolon"><span>:</span><span class="kb-sub">;</span></div>
+                    <div id="kb-key-Quote" class="kb-key" data-key="Quote"><span>"</span><span class="kb-sub">'</span></div>
+                    <div id="kb-key-Enter" class="kb-key kb-key-w225" data-key="Enter"><span>↵ Enter</span></div>
+                    <div id="kb-key-PageDown" class="kb-key" data-key="PageDown"><span>PgDn</span></div>
+                  </div>
+
+                  <!-- Row 5: Shift Row -->
+                  <div class="kb-row">
+                    <div id="kb-key-ShiftLeft" class="kb-key kb-key-w225" data-key="ShiftLeft"><span>⇧ Shift</span></div>
+                    <div id="kb-key-KeyZ" class="kb-key" data-key="KeyZ"><span>Z</span></div>
+                    <div id="kb-key-KeyX" class="kb-key" data-key="KeyX"><span>X</span></div>
+                    <div id="kb-key-KeyC" class="kb-key" data-key="KeyC"><span>C</span></div>
+                    <div id="kb-key-KeyV" class="kb-key" data-key="KeyV"><span>V</span></div>
+                    <div id="kb-key-KeyB" class="kb-key" data-key="KeyB"><span>B</span></div>
+                    <div id="kb-key-KeyN" class="kb-key" data-key="KeyN"><span>N</span></div>
+                    <div id="kb-key-KeyM" class="kb-key" data-key="KeyM"><span>M</span></div>
+                    <div id="kb-key-Comma" class="kb-key" data-key="Comma"><span>&lt;</span><span class="kb-sub">,</span></div>
+                    <div id="kb-key-Period" class="kb-key" data-key="Period"><span>&gt;</span><span class="kb-sub">.</span></div>
+                    <div id="kb-key-Slash" class="kb-key" data-key="Slash"><span>?</span><span class="kb-sub">/</span></div>
+                    <div id="kb-key-ShiftRight" class="kb-key kb-key-w175" data-key="ShiftRight"><span>⇧ Shift</span></div>
+                    <div id="kb-key-ArrowUp" class="kb-key" data-key="ArrowUp"><span>▲</span></div>
+                    <div id="kb-key-End" class="kb-key" data-key="End"><span>End</span></div>
+                  </div>
+
+                  <!-- Row 6: Bottom Row -->
+                  <div class="kb-row">
+                    <div id="kb-key-ControlLeft" class="kb-key kb-key-w15" data-key="ControlLeft"><span>Ctrl</span></div>
+                    <div id="kb-key-Fn" class="kb-key" data-key="Fn"><span>Fn</span></div>
+                    <div id="kb-key-MetaLeft" class="kb-key" data-key="MetaLeft"><span>⊞ Win</span></div>
+                    <div id="kb-key-AltLeft" class="kb-key kb-key-w125" data-key="AltLeft"><span>Alt</span></div>
+                    <div id="kb-key-Space" class="kb-key kb-key-space" data-key="Space"><span>Spasi (Spacebar)</span></div>
+                    <div id="kb-key-AltRight" class="kb-key kb-key-w125" data-key="AltRight"><span>Alt Gr</span></div>
+                    <div id="kb-key-ContextMenu" class="kb-key" data-key="ContextMenu"><span>☰ Menu</span></div>
+                    <div id="kb-key-ControlRight" class="kb-key kb-key-w125" data-key="ControlRight"><span>Ctrl</span></div>
+                    <div id="kb-key-ArrowLeft" class="kb-key" data-key="ArrowLeft"><span>◀</span></div>
+                    <div id="kb-key-ArrowDown" class="kb-key" data-key="ArrowDown"><span>▼</span></div>
+                    <div id="kb-key-ArrowRight" class="kb-key" data-key="ArrowRight"><span>▶</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== TAB 3: UJI GAMEPAD / STICK ==================== -->
+            <div id="tab-input-gamepad" class="input-tab-panel">
+              <div class="vantage-panel" style="display: flex; flex-direction: column; gap: 18px;">
+                <div class="vantage-panel-header" style="margin-bottom: 0;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ev);" aria-hidden="true">
+                      <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+                      <path d="M6 12h4m-2-2v4"></path>
+                      <circle cx="17" cy="10" r="1"></circle>
+                      <circle cx="15" cy="12" r="1"></circle>
+                      <circle cx="19" cy="12" r="1"></circle>
+                      <circle cx="17" cy="14" r="1"></circle>
+                    </svg>
+                    <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0;">Diagnostik Stick &amp; Gamepad</h3>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button id="btn-reset-gamepad-test" type="button" class="ev-btn-secondary" style="padding: 6px 14px; font-size: 15px;">Reset Hitungan</button>
+                    <button id="btn-vibrate-gamepad" type="button" class="ev-btn-secondary" style="padding: 6px 14px; font-size: 15px;">Uji Getar (Rumble)</button>
+                  </div>
+                </div>
+
+                <!-- Gamepad Name & Status -->
+                <div class="vantage-item-card" style="padding: 12px 18px;">
+                  <div style="display: flex; flex-direction: column; gap: 3px;">
+                    <span id="gp-name-label" style="font-size: 16.5px; font-weight: 700; color: var(--text-primary);">Menunggu Gamepad...</span>
+                    <span id="gp-id-sub" style="font-size: 14.5px; color: var(--text-muted);">Colokkan joystick/stick USB atau sambungkan via Bluetooth.</span>
+                  </div>
+                  <span id="gp-drift-status" class="ev-badge ev-badge-muted" style="font-size: 14.5px;">Status: Standby</span>
+                </div>
+
+                <!-- Dual Analog Radars -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                  <!-- Left Stick -->
+                  <div class="vantage-metric-box" style="align-items: center; padding: 16px 10px;">
+                    <span class="vantage-metric-label" style="margin-bottom: 8px;">Analog Kiri (L-Stick)</span>
+                    <div class="stick-radar-wrap" style="width: 130px; height: 130px;">
+                      <div class="stick-radar-center"></div>
+                      <div id="stick-dot-left" class="stick-radar-dot"></div>
+                    </div>
+                    <div class="ev-mono" style="font-size: 16.5px; margin-top: 8px; color: var(--text-secondary);">
+                      X: <span id="gp-lx">0.00</span> | Y: <span id="gp-ly">0.00</span>
+                    </div>
+                    <span id="gp-drift-left" style="font-size: 14.5px; color: #10b981; margin-top: 4px;">Center Presisi</span>
+                  </div>
+
+                  <!-- Right Stick -->
+                  <div class="vantage-metric-box" style="align-items: center; padding: 16px 10px;">
+                    <span class="vantage-metric-label" style="margin-bottom: 8px;">Analog Kanan (R-Stick)</span>
+                    <div class="stick-radar-wrap" style="width: 130px; height: 130px;">
+                      <div class="stick-radar-center"></div>
+                      <div id="stick-dot-right" class="stick-radar-dot"></div>
+                    </div>
+                    <div class="ev-mono" style="font-size: 16.5px; margin-top: 8px; color: var(--text-secondary);">
+                      X: <span id="gp-rx">0.00</span> | Y: <span id="gp-ry">0.00</span>
+                    </div>
+                    <span id="gp-drift-right" style="font-size: 14.5px; color: #10b981; margin-top: 4px;">Center Presisi</span>
+                  </div>
+                </div>
+
+                <!-- Triggers Pressure (LT & RT) -->
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 15.5px; color: var(--text-secondary);">
+                    <span>Sensitivitas Trigger Analog (LT / RT):</span>
+                    <span class="ev-mono" style="font-size: 16px;">LT: <span id="gp-lt-val">0%</span> | RT: <span id="gp-rt-val">0%</span></span>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div style="height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden;">
+                      <div id="gp-lt-bar" style="height: 100%; width: 0%; background: var(--accent-ev); border-radius: 4px; transition: width 0.05s linear;"></div>
+                    </div>
+                    <div style="height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden;">
+                      <div id="gp-rt-bar" style="height: 100%; width: 0%; background: var(--accent-ev); border-radius: 4px; transition: width 0.05s linear;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Buttons Matrix Pill Visualizer -->
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span style="font-size: 15.5px; color: var(--text-muted);">Uji Tombol Fisik (Menyala saat ditekan &amp; menghitung tekanan):</span>
+                  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+                    <div id="gp-btn-0" class="gp-key-pill">A / ✕ <span id="gp-count-0" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-1" class="gp-key-pill">B / ◯ <span id="gp-count-1" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-2" class="gp-key-pill">X / ▢ <span id="gp-count-2" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-3" class="gp-key-pill">Y / △ <span id="gp-count-3" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-4" class="gp-key-pill">LB / L1 <span id="gp-count-4" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-5" class="gp-key-pill">RB / R1 <span id="gp-count-5" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-10" class="gp-key-pill">L3 (Klik L) <span id="gp-count-10" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-11" class="gp-key-pill">R3 (Klik R) <span id="gp-count-11" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-12" class="gp-key-pill">D-Atas <span id="gp-count-12" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-13" class="gp-key-pill">D-Bawah <span id="gp-count-13" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-14" class="gp-key-pill">D-Kiri <span id="gp-count-14" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                    <div id="gp-btn-15" class="gp-key-pill">D-Kanan <span id="gp-count-15" class="ev-mono" style="font-size: 12.5px; opacity: 0.85;">(0)</span></div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+            </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INTERACTIVE SSD CLEANER ==================== -->
+  <div id="modal-ssd-cleaner" class="ev-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ssd-title">
+    <div class="ev-modal-card">
+      <div class="ev-modal-header">
+        <div>
+          <h3 id="modal-ssd-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8;" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+            <span>Pembersih Penyimpanan SSD (C:)</span>
+          </h3>
+          <p>Pilih kategori file sampah yang ingin dibersihkan. Kategori standar aman terpilih otomatis.</p>
+        </div>
+        <button id="btn-modal-ssd-close" type="button" class="ev-win-btn" aria-label="Tutup jendela pembersih SSD">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="ev-modal-body">
+        <!-- Summary Strip -->
+        <div style="background-color: var(--bg-well); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <span style="font-size: 16px; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Total Sampah Ditemukan</span>
+            <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 2px;">
+              <span id="ssd-scan-total-mb" class="metric-number" style="font-size: 30px;">-- MB</span>
+              <span id="ssd-scan-total-files" class="metric-sub">(-- file)</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+            <span class="vantage-status-badge">NO-DELETE ZONES AKTIF</span>
+            <span style="font-size: 16px; color: var(--text-muted);">Folder Proyek &amp; Save Game Terlindungi</span>
+          </div>
+        </div>
+
+        
+        <!-- Scanning State Indicator -->
+        <div id="ssd-scan-loading" class="vantage-callout" style="display: flex; align-items: center; gap: 12px; justify-content: center; padding: 24px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span style="font-size: 16.5px; font-weight: 500;">Memindai file sampah dan cache tersembunyi di Windows...</span>
+        </div>
+
+        <!-- Category Checklist Container -->
+        <div id="ssd-cat-container" class="ssd-cat-scroll space-y-2 hidden">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+        <div id="ssd-clean-feedback" class="hidden vantage-callout" role="status" aria-live="polite"></div>
+
+        <!-- Clean Results Panel -->
+        <div id="ssd-clean-results" class="hidden vantage-callout vantage-callout-safe">
+          <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px;" id="ssd-clean-results-title">Pembersihan Selesai!</div>
+          <div style="font-size: 15.5px;" id="ssd-clean-results-body"></div>
+        </div>
+      </div>
+
+      <div class="ev-modal-footer">
+        <button id="btn-ssd-rescan" type="button" class="ev-btn-secondary" style="border-radius: 8px; padding: 8px 14px; font-size: 15.5px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          <span>Pindai Ulang</span>
+        </button>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button id="btn-modal-ssd-cancel" type="button" class="ev-btn-secondary" style="border-radius: 8px; padding: 8px 16px; font-size: 15.5px;">
+            Batal
+          </button>
+          <button id="btn-ssd-execute-clean" type="button" class="ev-btn-primary" style="border-radius: 8px; padding: 9px 20px; font-size: 16px; font-weight: 600;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span id="btn-ssd-execute-label">Bersihkan Kategori Terpilih</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BORROW MODE OVERLAY ==================== -->
+  <div id="borrow-lock" class="borrow-lock hidden" role="dialog" aria-modal="true" aria-labelledby="borrow-lock-title">
+    <div class="borrow-lock-inner">
+      <div class="borrow-lock-head">
+        <span class="borrow-lock-dot"></span>
+        <span id="borrow-lock-title">MODE PINJAM AKTIF</span>
+      </div>
+      <p class="borrow-lock-sub">Laptop ini dalam mode terbatas. Hanya aplikasi di bawah yang bisa dibuka.</p>
+
+      <div class="borrow-apps">
+        <button type="button" class="borrow-app" data-borrow-app="chrome">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.5"></circle><path d="M12 3v6M4.5 16.5l5.2-3M19.5 16.5l-5.2-3"></path></svg>
+          <span>Chrome</span>
+        </button>
+        <button type="button" class="borrow-app" data-borrow-app="word">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4h9l7 7v9a2 2 0 0 1-2 2H4z"></path><path d="M13 4v7h7"></path></svg>
+          <span>Word</span>
+        </button>
+        <button type="button" class="borrow-app" data-borrow-app="excel">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10M15 10v10"></path></svg>
+          <span>Excel</span>
+        </button>
+        <button type="button" class="borrow-app" data-borrow-app="powerpoint">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M12 17v4M8 21h8"></path></svg>
+          <span>PowerPoint</span>
+        </button>
+      </div>
+
+      <div class="borrow-unlock">
+        <input id="borrow-unlock-pin" class="borrow-input" type="password" inputmode="numeric" maxlength="12" placeholder="PIN pemilik" autocomplete="off">
+        <button id="btn-borrow-unlock" type="button" class="ev-btn-primary">Buka Kunci</button>
+      </div>
+      <div id="borrow-unlock-msg" class="borrow-msg"></div>
+
+      <button id="btn-borrow-recovery-toggle" type="button" class="borrow-link">Pakai kode recovery</button>
+      <div id="borrow-recovery-box" class="hidden" style="display: flex; gap: 8px; margin-top: 10px;">
+        <input id="borrow-recovery-input" class="borrow-input" placeholder="XXXX-XXXX-XXXX" autocomplete="off">
+        <button id="btn-borrow-recovery" type="button" class="ev-btn-secondary">Buka</button>
+      </div>
+      <div id="borrow-recovery-new" class="borrow-msg hidden"></div>
+    </div>
+  </div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+  <script src="/borrow.js"></script>
+</body>
+</html>

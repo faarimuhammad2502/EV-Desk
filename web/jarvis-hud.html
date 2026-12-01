@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id" class="dark hud-theme">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="ev-token" content="">
+  <title>JARVIS HUD - EV Desk</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/x-icon" href="/assets/ev-desk-luxury-v4.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/ev-icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/ev-icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/ev-icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/ev-icon-192.png">
+  <meta name="theme-color" content="#060709">
+  <meta name="application-name" content="JARVIS HUD">
+  <link rel="stylesheet" href="/tailwind.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="hud-shell antialiased">
+  <div id="hud-token-warning" class="hidden border-b border-[var(--border-subtle)] bg-[#151820] px-5 py-2.5 text-sm text-[#f2f4f8]" role="alert">
+    Token sesi server lokal tidak ditemukan. Buka JARVIS HUD melalui EV Desk atau Launch_EV_Desk.vbs.
+  </div>
+
+  <!-- Minimal Top Bar (56px, Pure JARVIS Chrome) -->
+  <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[#060709]/90 px-5 sm:px-7">
+    <div class="flex items-center gap-3.5">
+      <img src="/assets/ev-icon.png" width="26" height="26" alt="EV Desk" fetchpriority="high" class="h-[26px] w-[26px] rounded-md object-contain">
+      <span class="text-sm text-[#768091]" aria-hidden="true">|</span>
+      <span class="text-base font-bold tracking-[0.22em] text-[#f2f4f8] sm:text-lg">JARVIS</span>
+      <span id="hud-topbar-state" class="ev-badge ev-badge-muted">STATUS • OFFLINE</span>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button id="btn-hud-motion-toggle" type="button" class="ev-btn-secondary inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm" aria-pressed="false">
+        <svg id="icon-motion-pause" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+        <svg id="icon-motion-play" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span id="hud-motion-label">Jeda Animasi</span>
+      </button>
+
+      <div class="flex items-center gap-1 border-l border-[var(--border-subtle)] pl-2.5" role="group" aria-label="Kontrol jendela JARVIS HUD">
+        <button id="btn-hud-minimize" type="button" class="ev-win-btn" aria-label="Minimize JARVIS HUD" title="Minimize">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btn-hud-fullscreen" type="button" class="ev-win-btn" aria-label="Layar Penuh JARVIS HUD" title="Fullscreen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+        <button id="btn-hud-close" type="button" class="ev-win-btn ev-win-btn-close" aria-label="Tutup JARVIS HUD" title="Close">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pure Centered JARVIS Hero Stage (Zero Sidebars, Zero Boxes) -->
+  <main class="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-6">
+    <div class="relative flex items-center justify-center">
+      <canvas id="arc-reactor-canvas" width="340" height="340" class="h-[280px] w-[280px] sm:h-[340px] sm:w-[340px]" aria-label="Visualisasi inti suara JARVIS"></canvas>
+    </div>
+
+    <!-- Horizontal Acoustic Voice Waveform -->
+    <canvas id="voice-wave-canvas" width="320" height="38" class="h-[38px] w-[280px] sm:w-[320px]" aria-hidden="true"></canvas>
+
+    <!-- Unboxed Ergonomic Large Voice Subtitles -->
+    <div class="w-full max-w-2xl space-y-2.5 text-center" aria-live="polite">
+      <p id="hud-heard-text" class="text-base font-medium text-[#b0b9c8] sm:text-lg">
+        Sir Faari: Siap mendengarkan perintah suara
+      </p>
+      <h1 id="hud-spoken-text" class="text-xl font-semibold leading-snug text-[#f2f4f8] sm:text-2xl">
+        All systems nominal, Sir Faari.
+      </h1>
+    </div>
+
+    <div id="hud-offline-cta" class="hidden pt-1">
+      <button id="btn-hud-start-jarvis" type="button" class="ev-btn-hud rounded-lg px-5 py-2.5 text-sm">
+        Aktifkan JARVIS Sekarang
+      </button>
+    </div>
+
+    <!-- Expandable Minimal Text Command Bar (hidden by default in Voice Mode) -->
+    <div id="hud-type-dock" class="hidden w-full max-w-xl pt-2">
+      <form id="hud-command-form" class="flex flex-col gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[#0e1015] p-3 sm:flex-row sm:items-center">
+        <label for="hud-command-input" class="sr-only">Perintah teks ke JARVIS</label>
+        <input id="hud-command-input" type="text" placeholder="Ketik perintah ke JARVIS..." class="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[#151820] px-3.5 py-2 text-base text-[#f2f4f8] placeholder:text-[#848e9f]">
+        <div class="flex items-center gap-2">
+          <button id="btn-cmd-send" type="submit" class="ev-btn-hud rounded-lg px-4 py-2 text-sm">Kirim</button>
+          <button id="btn-cmd-scan" type="button" class="ev-btn-secondary rounded-lg px-3 py-2 text-sm">Scan</button>
+          <button id="btn-cmd-briefing" type="button" class="ev-btn-secondary rounded-lg px-3 py-2 text-sm">Briefing</button>
+        </div>
+      </form>
+    </div>
+
+    <p id="hud-command-feedback" class="hidden text-sm text-[#8dd4f4]" role="status" aria-live="polite"></p>
+  </main>
+
+  <!-- Minimal Bottom Strip (Voice Status & Suara / Ketik Switch) -->
+  <footer class="flex min-h-14 flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] px-5 py-2 text-sm sm:px-7">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[#b0b9c8]">
+      <div class="flex items-center gap-2.5" role="status" aria-live="polite">
+        <span id="hud-mic-dot" class="h-2 w-2 rounded-full bg-[#768091]" aria-hidden="true"></span>
+        <span id="hud-mic-status" class="font-medium tracking-wide">JARVIS OFFLINE</span>
+      </div>
+      <div class="flex items-center gap-2" role="status" aria-live="polite">
+        <span id="hud-bridge-dot" class="h-2 w-2 rounded-full bg-[#768091]" aria-hidden="true"></span>
+        <span id="hud-bridge-status" class="font-medium tracking-wide">JARVIS BRIDGE MENUNGGU</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden text-sm text-[#848e9f] sm:inline">Mode Input:</span>
+      <div class="ev-segment-group" role="group" aria-label="Pilih mode input suara atau ketik">
+        <button id="btn-mode-voice" type="button" class="ev-segment-btn" aria-pressed="true">Suara: ON</button>
+        <button id="btn-mode-type" type="button" class="ev-segment-btn" aria-pressed="false">Ketik</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/i18n.js" defer></script>
+  <script src="/jarvis-hud.js" defer></script>
+</body>
+</html>

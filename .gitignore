@@ -1,0 +1,29 @@
+# Python & Cache
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Node & Electron runtime binaries
+node_modules/
+locales/
+swiftshader/
+*.exe
+*.dll
+*.pak
+*.bin
+*.dat
+*.asar
+version
+LICENSE*
+LICENSES.chromium.html
+vk_swiftshader_icd.json
+
+# Logs & local runtime state
+*.log
+.session.json
+.ev_token
+*.bak
+*_bak
+.DS_Store
+Thumbs.db

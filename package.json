@@ -1,0 +1,8 @@
+{
+  "name": "ev-desk",
+  "version": "1.0.0",
+  "description": "EV Desk Hardware & Assistant Console",
+  "main": "electron_app.js",
+  "author": "MFA-EV",
+  "license": "ISC"
+}

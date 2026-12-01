@@ -1,0 +1,161 @@
+/* Borrow Mode — gaya terpisah supaya styles.css tidak perlu diubah. */
+
+.borrow-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-well);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.borrow-input:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.borrow-progress {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--bg-well);
+  overflow: hidden;
+}
+
+.borrow-progress > div {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-ev);
+  transition: width 0.2s ease;
+}
+
+.borrow-msg {
+  min-height: 18px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--status-warn);
+}
+
+.borrow-msg.err { color: var(--status-danger); }
+.borrow-msg.ok { color: var(--text-secondary); }
+
+.borrow-link {
+  margin-top: 14px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ev-text);
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- overlay */
+
+.borrow-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-canvas);
+  -webkit-app-region: no-drag;
+}
+
+.borrow-lock.hidden { display: none; }
+
+.borrow-lock-inner {
+  width: min(720px, 100%);
+  padding: 34px 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.borrow-lock-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--status-warn);
+}
+
+.borrow-lock-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--status-warn);
+  box-shadow: 0 0 0 4px var(--status-warn-bg);
+}
+
+.borrow-lock-sub {
+  margin: 14px 0 26px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.borrow-apps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.borrow-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-well);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.borrow-app:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.borrow-app:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.borrow-unlock {
+  display: flex;
+  gap: 10px;
+}
+
+.borrow-unlock .borrow-input {
+  text-align: center;
+  font-size: 16px;
+  letter-spacing: 0.25em;
+}
+
+.borrow-unlock .ev-btn-primary {
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .borrow-apps { grid-template-columns: repeat(2, 1fr); }
+  .borrow-unlock { flex-direction: column; }
+}
