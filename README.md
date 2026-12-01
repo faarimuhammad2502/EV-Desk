@@ -1,63 +1,74 @@
-# EV Desk — Central Brain & System Control Center
+<div align="center">
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078d4?style=for-the-badge&logo=windows)](https://microsoft.com)
-[![Backend](https://img.shields.io/badge/Backend-Python%203.12%20%7C%20psutil-3776AB?style=for-the-badge&logo=python)](https://python.org)
-[![Desktop](https://img.shields.io/badge/Shell-Electron%20%7C%20Matte%20Carbon%20UI-47848F?style=for-the-badge&logo=electron)](https://electronjs.org)
-[![Security](https://img.shields.io/badge/Borrow%20Mode-PBKDF2%20%2B%20DPAPI-20c997?style=for-the-badge)](backend/borrowmode/pinlock.py)
+<img src="assets/ev-desk-luxury-v4.png" alt="EV Desk Logo" width="128" />
 
-**EV Desk** is a lightweight, high-craft Windows 11 desktop control center and ecosystem orchestrator designed for speed, privacy, and low resource overhead. It unifies live hardware telemetry, a combined running-apps taskbar, smart power automation, a user-space Guest/Borrow Mode, and real-time integration with **JARVIS**, **FAL Dynamic Island**, and **FIMY**.
+# EV Desk
 
----
+**Central Brain, System Control Center & Ecosystem Orchestrator for Windows 11**
 
-## Key Features
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20x64-0B0C0E?style=flat-square&labelColor=14161A)](https://www.microsoft.com/windows)
+[![Backend](https://img.shields.io/badge/Backend-Python%203.12-0B0C0E?style=flat-square&labelColor=14161A)](https://www.python.org)
+[![Shell](https://img.shields.io/badge/Desktop-Electron-0B0C0E?style=flat-square&labelColor=14161A)](https://www.electronjs.org)
+[![Security](https://img.shields.io/badge/Security-PBKDF2%20%2B%20DPAPI-22C55E?style=flat-square&labelColor=14161A)](backend/borrowmode/pinlock.py)
+[![License](https://img.shields.io/badge/License-MIT-0B0C0E?style=flat-square&labelColor=14161A)](LICENSE)
 
-- **Bento Dashboard & Live Sparkline Graphs**
-  - Real-time SVG area charts for **CPU** and **RAM** usage with frequency, core count, and memory availability.
-  - **Quick System Switch**: 1-click toggles for **CPU Boost (High Performance)**, **Battery Saver**, **FAL Smart Alerts**, and **Auto Power**.
-- **Combined Bottom Taskbar (Apps Switcher + Live Status)**
-  - Lists active top-level Windows applications with instant focus, minimize, and safe close (`WM_CLOSE`) controls.
-  - Displays live **CPU %**, **RAM %**, **Battery %**, **Network Speed (`↓ / ↑`)**, active ecosystem services (**JARVIS / FAL / FIMY**), and a live clock.
-- **Smart Automation & FAL Notch Integration**
-  - Pushes rate-limited system alerts (high RAM, low battery) directly to **FAL Dynamic Island** via UDP (`127.0.0.1:19826`).
-  - Optional **Auto-Power** engine automatically switches power plans when games are active or battery drops below threshold.
-  - Live sync with `config_fal.json` and direct Notch triggers (*Dojutsu V6*, *Prayer Arc*, *Drop Shelf*).
-- **Borrow Mode (User-Space Guest Lock & Encrypted Vault)**
-  - Operates 100% in user space—zero registry edits, zero admin elevation required.
-  - **PBKDF2-HMAC-SHA256** (200,000 iterations) PIN protection, 5-attempt lockout, and **Windows DPAPI** (`CryptProtectData`) recovery codes.
-  - Optional session countdown timer and blocked-activity summary log.
-  - Encrypted `Brankas.vault` archive for sensitive folders.
-- **System Tray & Global Quick-Toggle**
-  - Minimizes cleanly to the Windows System Tray to conserve GPU/RAM and toggles instantly via **`Ctrl + Alt + E`**.
-- **Additional Built-in Utilities**
-  - Safe RAM Working-Set & `%TEMP%` SSD Cleaner (respecting strict No-Delete Zones).
-  - **EV AI Chat** (Gemini API with automatic model fallback) & **JARVIS Arc Reactor HUD**.
-  - Mouse Polling Rate & Gamepad / Drift Hardware Tester.
+[Direct Download ZIP](https://github.com/faarimuhammad2502/EV-Desk/archive/refs/heads/main.zip) &bull; [Architecture](#architecture) &bull; [Quick Start](#quick-start)
+
+</div>
 
 ---
 
-## Project Structure
+## Overview
+
+**EV Desk** is a lightweight, matte-engineered desktop control center and system orchestrator built for Windows 11. Designed to minimize RAM and CPU overhead, it consolidates real-time hardware telemetry, an active-window switcher taskbar, automated power management, a user-space guest lock (**Borrow Mode**), and direct IPC orchestration for **JARVIS**, **FAL Dynamic Island**, and **FIMY**.
+
+---
+
+## Core Capabilities
+
+| Module | Description |
+| :--- | :--- |
+| **Bento Dashboard & Live Charts** | Real-time SVG area sparklines for **CPU** and **RAM** utilization paired with 1-click **Quick System Switches** (*CPU Boost*, *Battery Saver*, *FAL Smart Alerts*, and *Auto Power*). |
+| **Combined Bottom Taskbar** | Dual-zone status bar featuring a live **Running Apps Switcher** (focus, minimize, or close active Windows apps) alongside real-time **CPU, RAM, Battery, Network (`↓ / ↑`), Service Indicators, and Clock**. |
+| **FAL & Ecosystem Sync** | Live UDP bridge (`127.0.0.1:19826`) to **FAL Dynamic Island** for smart system alerts (*High RAM / Low Battery*), direct Notch triggers (*Dojutsu V6, Prayer Arc, Drop Shelf*), and `config_fal.json` synchronization. |
+| **Auto-Power & Game Trigger** | Automatically shifts Windows power plans to *High Performance* when games are active, *Power Saver* when battery drops below threshold, and restores *Balanced* when idle. |
+| **Borrow Mode (User-Space Lock)** | Zero-registry, zero-admin guest isolation. Protected by **PBKDF2-HMAC-SHA256** (200,000 iterations), 5-attempt lockout, **Windows DPAPI** recovery codes, optional session countdown timer, blocked-activity logs, and encrypted `Brankas.vault` storage. |
+| **System Tray & Global Hotkey** | Minimizes cleanly to the Windows System Tray to conserve GPU/RAM and toggles instantly from anywhere via **`Ctrl + Alt + E`**. |
+| **Hardware & Storage Utilities** | Safe RAM Working-Set trim, `%TEMP%` SSD cleaner with strict **No-Delete Zones**, **EV AI Chat** (Gemini API with automatic fallback), and Mouse Polling / Gamepad Drift Tester. |
+
+---
+
+## Security & Privacy Guarantee
+
+- **100% Local-First Execution:** All telemetry, process management, encryption, and taskbar controls execute locally on your machine with zero external tracking or telemetry.
+- **No-Delete Zones Enforced:** Automated cleanup routines explicitly protect personal documents, project directories, and game saves.
+- **Auditable Open Source:** Built on standard Python (`psutil`, `ctypes`, `http.server`) and isolated Electron IPC (`contextIsolation: true`).
+
+---
+
+## Architecture
 
 ```text
-EV Desk/
-├── app.py                   # Python backend & launcher entry point
-├── electron_app.js          # Frameless Electron shell, Tray & Ctrl+Alt+E shortcut
-├── electron_preload.js      # Sandboxed Electron IPC preload
+EV-Desk/
+├── app.py                   # Python backend & desktop launcher entry point
+├── electron_app.js          # Frameless Electron shell, System Tray & Ctrl+Alt+E hotkey
+├── electron_preload.js      # Sandboxed Electron IPC preload bridge
 ├── backend/
-│   ├── server.py            # Local HTTP API server (127.0.0.1:19840, token-auth)
-│   ├── telemetry.py         # CPU, RAM, Disk, Battery, Network, Power Plan metrics
-│   ├── smart_automation.py  # FAL Notch alerts & Auto-Power/Game trigger engine
-│   ├── ecosystem.py         # JARVIS / FAL / FIMY / Guardian & Running Apps control
-│   ├── ev_chat.py           # Gemini AI assistant bridge
-│   ├── disk_cleaner.py      # Safe RAM & temporary file cleaner
-│   └── borrowmode/          # PIN lock (PBKDF2+DPAPI), Vault encryption, User-space Guard
+│   ├── server.py            # Local HTTP API server (127.0.0.1:19840, token-authenticated)
+│   ├── telemetry.py         # CPU, RAM, Disk, Battery, Network & Power Plan telemetry
+│   ├── smart_automation.py  # FAL Notch alerts & Auto-Power trigger engine
+│   ├── ecosystem.py         # JARVIS, FAL, FIMY, Guardian & Running Apps orchestration
+│   ├── ev_chat.py           # Gemini AI conversational bridge
+│   ├── disk_cleaner.py      # Safe RAM & temporary storage cleaner
+│   └── borrowmode/          # PBKDF2+DPAPI PinLock, Vault encryption & User-space Guard
 ├── web/
-│   ├── index.html           # Bento Dashboard & Combined Taskbar UI
-│   ├── app.js               # Real-time charts, taskbar, telemetry & automation UI
-│   ├── borrow.js            # Borrow Mode lock overlay & session timer UI
+│   ├── index.html           # Bento Dashboard & Combined Bottom Taskbar layout
+│   ├── app.js               # Real-time SVG charts, taskbar, telemetry & automation UI
+│   ├── borrow.js            # Borrow Mode lock screen, timer & session summary UI
 │   ├── styles.css           # Matte Carbon design tokens & responsive layouts
-│   └── jarvis-hud.*         # Dedicated Arc Reactor HUD view
+│   └── jarvis-hud.*         # Dedicated Arc Reactor HUD interface
 └── tests/
-    └── test_backend.py      # Automated backend & module test suite
+    └── test_backend.py      # Automated backend & security test suite
 ```
 
 ---
@@ -65,23 +76,46 @@ EV Desk/
 ## Quick Start
 
 ### Prerequisites
-- **OS:** Windows 10 / 11 (64-bit)
-- **Python:** 3.10+ (`pip install psutil pywin32`)
+- **Operating System:** Windows 10 / 11 (64-bit)
+- **Python:** 3.10 or higher (`pip install psutil pywin32`)
 
-### Run Locally
-```powershell
-python app.py
-```
-Or double-click **`Launch_EV_Desk.vbs`** / **`Launch_EV_Desk.cmd`**.
+### Installation
 
-### Run Tests
-```powershell
-python -m unittest tests/test_backend.py
-```
+1. **Download or Clone**
+   ```bash
+   git clone https://github.com/faarimuhammad2502/EV-Desk.git
+   cd EV-Desk
+   ```
+   Or download directly via [EV-Desk-main.zip](https://github.com/faarimuhammad2502/EV-Desk/archive/refs/heads/main.zip).
+
+2. **Launch EV Desk**
+   ```powershell
+   python app.py
+   ```
+   Or double-click **`Launch_EV_Desk.vbs`** for silent background startup.
+
+3. **Run Verification Suite**
+   ```powershell
+   python -m unittest tests/test_backend.py
+   ```
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl + Alt + E` | Toggle EV Desk window visibility (Show / Minimize to Tray) |
 
 ---
 
 ## Author
 
-- **Muhammad Faari Akbar** — *Creator & Lead Architect* ([LinkedIn](https://linkedin.com/in/faarimuhammad))
+- **Muhammad Faari Akbar** — *Creator & Lead Architect* ([LinkedIn](https://linkedin.com/in/faarimuhammad) &bull; [GitHub](https://github.com/faarimuhammad2502))
 - **EV (Engineer Virtual)** — *Central Brain & Co-Architect*
+
+---
+
+## License
+
+This project is licensed under the **MIT License**.
