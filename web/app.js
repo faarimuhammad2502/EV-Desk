@@ -1702,10 +1702,35 @@
       revealSidebar();
     });
 
-    // Also detect when mouse cursor moves near the left screen edge (<= 18px)
+    // Also detect when mouse cursor moves near left edge (<= 14px) or leaves sidebar (> 320px)
     window.addEventListener("mousemove", (e) => {
-      if (e.clientX <= 18) {
+      if (e.clientX <= 14) {
         revealSidebar();
+      } else if (
+        e.clientX > 320 &&
+        sidebar.classList.contains("is-revealed") &&
+        !shell?.classList.contains("sidebar-pinned")
+      ) {
+        if (!hideTimer) scheduleHideSidebar(140);
+      }
+    });
+
+    // Mouse leaving window auto-hides sidebar
+    document.addEventListener("mouseleave", () => {
+      if (!shell?.classList.contains("sidebar-pinned")) {
+        scheduleHideSidebar(100);
+      }
+    });
+
+    // Clicking outside sidebar closes it immediately when unpinned
+    document.addEventListener("click", (e) => {
+      if (
+        sidebar.classList.contains("is-revealed") &&
+        !shell?.classList.contains("sidebar-pinned") &&
+        !sidebar.contains(e.target) &&
+        e.target !== trigger
+      ) {
+        sidebar.classList.remove("is-revealed");
       }
     });
 
@@ -1716,14 +1741,15 @@
 
     // Mouse leaving sidebar towards content area auto-hides dock
     sidebar.addEventListener("mouseleave", () => {
-      scheduleHideSidebar(180);
+      scheduleHideSidebar(140);
     });
 
-    // Clicking any navigation button auto-hides sidebar so content is visible full-screen
+    // Clicking any navigation button auto-hides sidebar immediately
     document.querySelectorAll(".vantage-nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!shell?.classList.contains("sidebar-pinned")) {
-          scheduleHideSidebar(80);
+          if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+          sidebar.classList.remove("is-revealed");
         }
       });
     });
