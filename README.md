@@ -24,6 +24,25 @@
 
 ---
 
+## Visual Showcase
+
+### 1. Bento Dashboard & Combined Live Taskbar
+Real-time CPU & RAM SVG sparkline charts, Quick System Switches, and a bottom taskbar unifying active Windows app switching with live system & network throughput metrics.
+
+![EV Desk Bento Dashboard and Combined Taskbar](assets/showcase/dashboard-taskbar.jpg)
+
+### 2. Borrow Mode & Encrypted Brankas Vault
+Zero-registry, zero-admin guest isolation with PBKDF2-HMAC-SHA256 PIN protection, Windows DPAPI recovery codes, optional session countdown timer, blocked-activity logs, and encrypted `Brankas.vault` storage.
+
+![EV Desk Borrow Mode and Encrypted Vault](assets/showcase/borrow-vault.jpg)
+
+### 3. All-in-One PRO Suite (Rp 39.000 Lifetime)
+A single lifetime license unlocks **FAL Dynamic Island**, **Asisten AI EV** (with local Gemini BYOK key support), **JARVIS Arc Reactor HUD**, **Borrow Mode & Brankas**, and **Game Boost + Auto Power**.
+
+![EV Desk All-in-One PRO Suite](assets/showcase/pro-ecosystem.jpg)
+
+---
+
 ## Core Capabilities
 
 | Module | Description |
