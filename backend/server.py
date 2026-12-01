@@ -434,6 +434,13 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, ecosystem.get_all_status())
             return
 
+        if path == "/api/fal/config":
+            fal_status = ecosystem.get_service_status("fal")
+            cfg = ecosystem.get_fal_config()
+            cfg["running"] = bool(fal_status.get("running"))
+            self._send_json(HTTPStatus.OK, cfg)
+            return
+
         if path == "/api/gaming/status":
             self._send_json(HTTPStatus.OK, telemetry.get_gaming_status())
             return
@@ -547,6 +554,19 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
             command = str(body.get("command") or "")
             prompt = str(body.get("prompt") or "")
             res = ecosystem.send_jarvis_command(command=command, prompt=prompt)
+            status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
+            self._send_json(status, res)
+            return
+
+        if path == "/api/fal/config":
+            res = ecosystem.update_fal_config(body)
+            status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
+            self._send_json(status, res)
+            return
+
+        if path == "/api/fal/action":
+            action = str(body.get("action") or "")
+            res = ecosystem.send_fal_action(action=action, data=body)
             status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
             self._send_json(status, res)
             return

@@ -656,6 +656,27 @@ class TestModulesAndAssets(unittest.TestCase):
         # 5. FIMY standalone binary must be detected
         self.assertTrue(_match_service_process("fimy", "fimy.exe", ["fimy.exe"]))
 
+    def test_fal_config_and_bridge_action(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_path = Path(tmp) / "config_fal.json"
+            initial = ecosystem.get_fal_config(cfg_path)
+            self.assertTrue(initial["ok"])
+            self.assertTrue(initial["config"]["sfx_enabled"])
+
+            updated = ecosystem.update_fal_config({"sfx_enabled": False, "eye_cycle_minutes": 30}, cfg_path)
+            self.assertTrue(updated["ok"])
+            self.assertFalse(updated["config"]["sfx_enabled"])
+            self.assertEqual(updated["config"]["eye_cycle_minutes"], 30)
+
+            reloaded = ecosystem.get_fal_config(cfg_path)
+            self.assertFalse(reloaded["config"]["sfx_enabled"])
+
+        bad_act = ecosystem.send_fal_action("invalid_cmd")
+        self.assertFalse(bad_act["ok"])
+        ok_act = ecosystem.send_fal_action("awaken_eyes", port=19999)
+        self.assertTrue(ok_act["ok"])
+        self.assertEqual(ok_act["payload"]["action"], "awaken_eyes")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

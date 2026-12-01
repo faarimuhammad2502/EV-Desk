@@ -883,7 +883,7 @@
   /* Ecosystem Controls */
   const SERVICE_IDLE_LABELS = {
     jarvis: "Voice assistant (asisstant.py)",
-    fal: "Dynamic Island overlay (main.py)",
+    fal: "Matte Carbon Dynamic Island • Dojutsu V6",
     fimy: "Electron taskbar & dock",
     guardian: "Daemon pemantau RAM & proses",
   };
@@ -919,6 +919,7 @@
     try {
       const data = await apiFetch("/api/ecosystem/status");
       renderEcosystemStatus(data);
+      loadFalConfig().catch(() => {});
       return data;
     } catch (err) {
       const fb = document.getElementById("ecosystem-feedback");
@@ -927,6 +928,78 @@
         fb.classList.remove("hidden");
       }
       return null;
+    }
+  }
+
+  /* FAL Matte Carbon Controls & Config Sync */
+  const FAL_CFG_LABELS = {
+    sfx_enabled: "SFX",
+    prayer_alert_enabled: "Adzan",
+    fullscreen_autohide: "Auto-Hide",
+  };
+  let currentFalConfig = {};
+
+  function renderFalConfigButtons(cfg) {
+    currentFalConfig = cfg || {};
+    document.querySelectorAll("[data-fal-cfg]").forEach((btn) => {
+      const key = btn.getAttribute("data-fal-cfg");
+      if (!key || !(key in FAL_CFG_LABELS)) return;
+      const enabled = Boolean(currentFalConfig[key]);
+      btn.setAttribute("aria-pressed", String(enabled));
+      btn.textContent = `${FAL_CFG_LABELS[key]}: ${enabled ? "ON" : "OFF"}`;
+      btn.style.borderColor = enabled ? "var(--accent-ev, #22c55e)" : "";
+      btn.style.color = enabled ? "var(--accent-ev-text, #4ade80)" : "";
+    });
+  }
+
+  async function loadFalConfig() {
+    const res = await apiFetch("/api/fal/config");
+    if (res && res.ok && res.config) {
+      renderFalConfigButtons(res.config);
+    }
+  }
+
+  async function triggerFalAction(action) {
+    const fb = document.getElementById("ecosystem-feedback");
+    try {
+      const res = await apiFetch("/api/fal/action", {
+        method: "POST",
+        body: JSON.stringify({ action }),
+      });
+      if (fb) {
+        fb.textContent = res.ok
+          ? `Sinyal '${action}' dikirim ke Notch FAL.`
+          : (res.reason || "Gagal mengirim aksi ke FAL.");
+        fb.classList.remove("hidden");
+      }
+    } catch (err) {
+      if (fb) {
+        fb.textContent = `Gagal mengirim aksi ke FAL: ${err.message}`;
+        fb.classList.remove("hidden");
+      }
+    }
+  }
+
+  async function toggleFalConfigKey(key) {
+    const nextVal = !Boolean(currentFalConfig[key]);
+    const fb = document.getElementById("ecosystem-feedback");
+    try {
+      const res = await apiFetch("/api/fal/config", {
+        method: "POST",
+        body: JSON.stringify({ [key]: nextVal }),
+      });
+      if (res && res.ok && res.config) {
+        renderFalConfigButtons(res.config);
+        if (fb) {
+          fb.textContent = `Pengaturan FAL ${FAL_CFG_LABELS[key] || key} diubah ke ${nextVal ? "ON" : "OFF"}.`;
+          fb.classList.remove("hidden");
+        }
+      }
+    } catch (err) {
+      if (fb) {
+        fb.textContent = `Gagal menyimpan pengaturan FAL: ${err.message}`;
+        fb.classList.remove("hidden");
+      }
     }
   }
 
@@ -1781,6 +1854,20 @@
     for (const key of ["jarvis", "fal", "fimy", "guardian"]) {
       document.getElementById(`svc-toggle-${key}`)?.addEventListener("click", () => toggleService(key));
     }
+
+    document.querySelectorAll("[data-fal-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.getAttribute("data-fal-action");
+        if (action) triggerFalAction(action);
+      });
+    });
+
+    document.querySelectorAll("[data-fal-cfg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-fal-cfg");
+        if (key) toggleFalConfigKey(key);
+      });
+    });
 
     document.getElementById("chat-form")?.addEventListener("submit", handleChatSubmit);
     document.getElementById("chat-input")?.addEventListener("keydown", (e) => {

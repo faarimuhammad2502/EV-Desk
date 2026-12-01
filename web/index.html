@@ -386,17 +386,29 @@
                 </div>
 
                 <!-- FAL Card -->
-                <div class="vantage-item-card">
-                  <div style="min-width: 0; flex: 1;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                      <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FAL (Fun Assistant Land)</span>
-                      <span id="svc-badge-fal" class="ev-badge ev-badge-muted">OFF</span>
+                <div class="vantage-item-card" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div style="min-width: 0; flex: 1;">
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">FAL (Fun Assistant Land)</span>
+                        <span id="svc-badge-fal" class="ev-badge ev-badge-muted">OFF</span>
+                      </div>
+                      <p id="svc-meta-fal" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Matte Carbon Dynamic Island &bull; Dojutsu V6 (main.py)</p>
                     </div>
-                    <p id="svc-meta-fal" style="font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0 0;">Dynamic Island overlay (main.py)</p>
+                    <button id="svc-toggle-fal" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle FAL">
+                      <span class="ev-switch-thumb"></span>
+                    </button>
                   </div>
-                  <button id="svc-toggle-fal" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle FAL">
-                    <span class="ev-switch-thumb"></span>
-                  </button>
+                  <!-- FAL Notch Actions & Live Config Sync -->
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));">
+                    <button type="button" class="ev-btn-secondary rounded px-2.5 py-1 text-xs" data-fal-action="awaken_eyes" title="Aktifkan Dojutsu V6 di Notch FAL">Dojutsu V6</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2.5 py-1 text-xs" data-fal-action="show_prayer" title="Buka Jadwal Sholat &amp; Solar Arc di FAL">Prayer Arc</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2.5 py-1 text-xs" data-fal-action="show_shelf" title="Buka Drop Shelf di FAL">Drop Shelf</button>
+                    <span style="flex: 1;"></span>
+                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="sfx_enabled" aria-pressed="true" title="Toggle Efek Suara FAL">SFX: ON</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="prayer_alert_enabled" aria-pressed="true" title="Toggle Pengingat Sholat FAL">Adzan: ON</button>
+                    <button type="button" class="ev-btn-secondary rounded px-2 py-1 text-xs" data-fal-cfg="fullscreen_autohide" aria-pressed="true" title="Sembunyikan Notch saat Fullscreen">Auto-Hide: ON</button>
+                  </div>
                 </div>
 
                 <!-- FIMY Card -->

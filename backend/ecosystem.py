@@ -22,6 +22,8 @@ JARVIS_DIR = Path(r"C:\Users\Faari\Documents\SYSTEM JF\JARVIS")
 JARVIS_SCRIPT = JARVIS_DIR / "asisstant.py"
 FAL_DIR = Path(r"C:\Users\Faari\Documents\SYSTEM JF\FAL")
 FAL_SCRIPT = FAL_DIR / "main.py"
+FAL_CONFIG_FILE = FAL_DIR / "config_fal.json"
+FAL_IPC_PORT = 19826
 FIMY_DIR = Path(r"C:\Users\Faari\Documents\SYSTEM JF\macos-finder")
 FIMY_ELECTRON = FIMY_DIR / "node_modules" / "electron" / "dist" / "electron.exe"
 EV_DESK_ELECTRON = FIMY_DIR / "node_modules" / "electron" / "dist" / "EV Desk.exe"
@@ -682,3 +684,88 @@ def send_jarvis_command(
         "port": port,
         "payload": payload,
     }
+
+
+FAL_DEFAULT_CONFIG: dict[str, Any] = {
+    "sfx_enabled": True,
+    "eye_cycle_minutes": 45,
+    "caps_hud_enabled": True,
+    "volume_hud_enabled": True,
+    "fullscreen_autohide": True,
+    "prayer_alert_enabled": True,
+}
+FAL_ALLOWED_ACTIONS = frozenset({"awaken_eyes", "show_prayer", "show_shelf", "notify"})
+
+
+def get_fal_config(config_path: Path | None = None) -> dict[str, Any]:
+    """Read FAL preferences from config_fal.json with safe defaults."""
+    target = Path(config_path) if config_path else FAL_CONFIG_FILE
+    cfg = dict(FAL_DEFAULT_CONFIG)
+    exists = target.exists()
+    if exists:
+        try:
+            loaded = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                for key, default_val in FAL_DEFAULT_CONFIG.items():
+                    if key in loaded:
+                        cfg[key] = int(loaded[key]) if isinstance(default_val, int) and not isinstance(default_val, bool) else bool(loaded[key])
+        except (OSError, ValueError, TypeError):
+            pass
+    return {"ok": True, "exists": exists, "config": cfg, "path": str(target)}
+
+
+def update_fal_config(patch: dict[str, Any], config_path: Path | None = None) -> dict[str, Any]:
+    """Validate and atomically persist FAL config updates."""
+    if not isinstance(patch, dict):
+        return {"ok": False, "error": "Invalid config payload"}
+    target = Path(config_path) if config_path else FAL_CONFIG_FILE
+    current = get_fal_config(target)["config"]
+    for key, default_val in FAL_DEFAULT_CONFIG.items():
+        if key not in patch:
+            continue
+        if isinstance(default_val, bool):
+            current[key] = bool(patch[key])
+        else:
+            try:
+                val = int(patch[key])
+            except (TypeError, ValueError):
+                return {"ok": False, "error": f"Invalid integer value for {key}"}
+            current[key] = max(5, min(240, val))
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, target)
+    return {"ok": True, "config": current, "path": str(target)}
+
+
+def send_fal_action(
+    action: str,
+    data: dict[str, Any] | None = None,
+    host: str = JARVIS_IPC_HOST,
+    port: int = FAL_IPC_PORT,
+) -> dict[str, Any]:
+    """Send a UDP JSON command to FALBridgeServer on 127.0.0.1:19826."""
+    act = (action or "").strip().lower()
+    if act not in FAL_ALLOWED_ACTIONS:
+        return {"ok": False, "reason": f"Unsupported FAL action: {action}"}
+
+    payload: dict[str, Any] = {"action": act}
+    if isinstance(data, dict):
+        for k in ("title", "message", "duration", "icon"):
+            if k in data and data[k] is not None:
+                payload[k] = data[k]
+    if act == "notify" and not str(payload.get("message") or "").strip():
+        payload.setdefault("title", "EV Desk")
+        payload["message"] = "FAL Island terhubung dengan EV Desk"
+
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.sendto(raw, (host, port))
+    except OSError as exc:
+        return {"ok": False, "action": act, "reason": f"UDP send error: {exc}"}
+    finally:
+        sock.close()
+
+    return {"ok": True, "host": host, "port": port, "payload": payload}
