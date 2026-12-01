@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 from typing import Any, Callable
 
 logger = logging.getLogger("ev_desk.chat")
+LOCAL_KEY_FILE = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "EVDesk" / "gemini_api_key.txt"
 
 DEFAULT_MODEL = "gemini-flash-latest"
 FALLBACK_MODELS = [
@@ -37,11 +39,28 @@ def _resolve_from_registry() -> str:
 
 
 def resolve_api_key() -> str:
-    """Return GEMINI_API_KEY from process environment or Windows registry fallback."""
+    """Return GEMINI_API_KEY from process environment, local EVDesk key file, or Windows registry."""
     key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if key:
         return key
+    try:
+        if LOCAL_KEY_FILE.exists():
+            file_key = LOCAL_KEY_FILE.read_text(encoding="utf-8").strip()
+            if file_key:
+                return file_key
+    except OSError:
+        pass
     return _resolve_from_registry()
+
+
+def save_api_key(api_key: str) -> dict[str, Any]:
+    """Persist a user-provided Gemini API key locally in %LOCALAPPDATA%\\EVDesk."""
+    clean = (api_key or "").strip()
+    if not clean or len(clean) < 12:
+        return {"ok": False, "error": "API key tidak valid."}
+    LOCAL_KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    LOCAL_KEY_FILE.write_text(clean, encoding="utf-8")
+    return {"ok": True, "configured": True}
 
 
 def is_chat_configured() -> bool:

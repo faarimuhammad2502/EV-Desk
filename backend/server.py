@@ -650,6 +650,12 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, res)
             return
 
+        if path == "/api/chat/config":
+            res = ev_chat.save_api_key(str(body.get("api_key") or ""))
+            status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
+            self._send_json(status, res)
+            return
+
         if path == "/api/app/open-hud":
             res = ecosystem.open_jarvis_hud(self.server.jarvis_hud_url())
             status = HTTPStatus.OK if res.get("ok") else HTTPStatus.INTERNAL_SERVER_ERROR

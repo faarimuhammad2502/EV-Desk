@@ -1260,6 +1260,10 @@
     if (["input-test", "input", "sensor", "stick", "gamepad", "keyboard", "mouse"].includes(p)) {
       pageId = "input-test";
     }
+    if (["gaming", "borrow", "chat"].includes(pageId) && !isEvProUnlocked()) {
+      openEvProModal(() => switchPage(pageId));
+      return;
+    }
 
     const navButtons = document.querySelectorAll(".vantage-nav-btn");
     const pages = document.querySelectorAll(".vantage-view");
@@ -1839,7 +1843,13 @@
     document.getElementById("btn-toggle-overlay")?.addEventListener("click", toggleOverlay);
     document.getElementById("preset-work")?.addEventListener("click", () => applyWorkspacePreset("work"));
     document.getElementById("preset-coding")?.addEventListener("click", () => applyWorkspacePreset("coding"));
-    document.getElementById("preset-gaming")?.addEventListener("click", () => applyWorkspacePreset("gaming"));
+    document.getElementById("preset-gaming")?.addEventListener("click", () => {
+      if (!isEvProUnlocked()) {
+        openEvProModal(() => applyWorkspacePreset("gaming"));
+        return;
+      }
+      applyWorkspacePreset("gaming");
+    });
 
     document.getElementById("btn-theme-toggle")?.addEventListener("click", toggleTheme);
     document.getElementById("btn-open-antigravity")?.addEventListener("click", launchAntigravity);
@@ -1913,8 +1923,35 @@
     });
 
     document.getElementById("switch-dash-auto-power")?.addEventListener("click", (e) => {
+      if (!isEvProUnlocked()) {
+        openEvProModal();
+        return;
+      }
       const nextVal = e.currentTarget?.getAttribute("aria-checked") !== "true";
       updateSmartAutomation({ auto_power_enabled: nextVal });
+    });
+
+    document.getElementById("btn-save-gemini-key")?.addEventListener("click", async () => {
+      const inp = document.getElementById("chat-api-key-input");
+      const val = (inp?.value || "").trim();
+      if (!val) {
+        showToast("Tempel Gemini API Key terlebih dahulu.", "warning");
+        return;
+      }
+      try {
+        const res = await apiFetch("/api/chat/config", {
+          method: "POST",
+          body: JSON.stringify({ api_key: val }),
+        });
+        if (res && res.ok) {
+          if (inp) inp.value = "";
+          showToast("Gemini API Key tersimpan lokal di perangkat.", "ok");
+        } else {
+          showToast(res?.error || "API Key tidak valid.", "warning");
+        }
+      } catch (err) {
+        showToast(`Gagal menyimpan API key: ${err.message}`, "warning");
+      }
     });
 
     document.getElementById("btn-boost-preview")?.addEventListener("click", () => runBoost(true));

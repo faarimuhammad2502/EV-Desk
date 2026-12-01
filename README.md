@@ -40,10 +40,16 @@
 
 ---
 
-## EV Desk PRO Tier (JARVIS & FAL)
+## EV Desk PRO Tier (All-in-One Lifetime)
 
-- **Free & Open-Source Forever:** Bento Dashboard, Live CPU/RAM Charts, Combined Running-Apps Taskbar, Network Speed Monitor, Auto-Power Engine, Borrow Mode (PinLock + Vault), RAM/SSD Cleaner, and Input Hardware Tester.
-- **PRO Tier (Rp 39.000 Lifetime):** Unlocks **JARVIS Voice Assistant (Arc Reactor HUD)** and **FAL Dynamic Island (Dojutsu V6, Notch Actions & Smart Alerts)**. Supports **QRIS** (All E-Wallets/Mobile Banking) and **BCA Virtual Account** activation inside the app.
+- **Free & Open-Source Forever:** Bento Dashboard, Live CPU/RAM Charts, Combined Running-Apps Taskbar, Hardware Telemetry, Network Speed Monitor, Input Hardware Tester (Mouse/Keyboard/Gamepad), Activity Logs, and Safe RAM/SSD Cleaner.
+- **PRO Tier (Rp 39.000 One-Time Payment):** A single lifetime license unlocks **all PRO features at once**:
+  - **JARVIS Voice Assistant & Arc Reactor HUD**
+  - **FAL Dynamic Island, Dojutsu V6 & Smart Alerts**
+  - **Asisten AI EV** (built-in Gemini Chat with local BYOK API key support)
+  - **Borrow Mode & Brankas Vault** (User-space Guest Lock, Session Timer, Activity Logs & Encrypted Vault)
+  - **Game Boost OSD & Auto-Power Engine**
+  - Supports **QRIS** (All E-Wallets/Mobile Banking) and **BCA Virtual Account** activation inside the app.
 
 ---
 

@@ -101,6 +101,7 @@
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
             </svg>
             <span style="flex: 1;">Game Boost</span>
+            <span class="ev-pro-badge" style="margin-right: 4px;">PRO</span>
             <span id="badge-gaming-nav" class="vantage-nav-badge" style="background-color: var(--bg-well); color: var(--text-muted);">OFF</span>
           </button>
 
@@ -140,6 +141,7 @@
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
             <span style="flex: 1;">Borrow Mode &amp; Brankas</span>
+            <span class="ev-pro-badge" style="margin-right: 4px;">PRO</span>
             <span id="badge-borrow-nav" class="vantage-nav-badge" style="background-color: var(--bg-well); color: var(--text-muted);">OFF</span>
           </button>
 
@@ -149,7 +151,8 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span>Asisten AI EV</span>
+            <span style="flex: 1;">Asisten AI EV</span>
+            <span class="ev-pro-badge">PRO</span>
           </button>
         </nav>
       </div>
@@ -369,7 +372,7 @@
                 </div>
                 <div class="bento-switch-row">
                   <div class="bento-sw-info">
-                    <span class="bento-sw-name">Auto Power</span>
+                    <span class="bento-sw-name">Auto Power <span class="ev-pro-badge">PRO</span></span>
                     <span class="bento-sw-sub">Game Boost / Eco Otomatis</span>
                   </div>
                   <button id="switch-dash-auto-power" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle Auto Power">
@@ -1047,6 +1050,13 @@
               <span id="chat-model-badge" class="ev-badge ev-badge-muted">Siap</span>
             </div>
 
+            <!-- BYOK Gemini API Key Bar (Local Storage Only) -->
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); flex-wrap: wrap;">
+              <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">Gemini API Key:</span>
+              <input id="chat-api-key-input" type="password" class="borrow-input ev-mono" style="flex: 1; min-width: 180px; padding: 5px 9px; font-size: 11.5px;" placeholder="Tempel Gemini API Key Anda (AIza...)" autocomplete="off" />
+              <button id="btn-save-gemini-key" type="button" class="ev-btn-secondary" style="font-size: 11.5px; padding: 5px 10px; border-radius: 6px;">Simpan Key</button>
+            </div>
+
             <!-- Chat History Area -->
             <div id="chat-history" class="vantage-chat-history" role="log" aria-live="polite">
               <div style="border-radius: 8px; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--text-secondary);">
@@ -1651,9 +1661,9 @@
             <div style="font-size: 24px; font-weight: 800; color: var(--text-primary); font-family: var(--font-family-mono);">Rp 39.000</div>
           </div>
           <ul style="margin: 0; padding-left: 16px; font-size: 11.5px; color: var(--text-secondary); line-height: 1.55;">
-            <li>JARVIS Voice &amp; Arc Reactor HUD</li>
-            <li>FAL Dynamic Island, Dojutsu V6 &amp; Smart Alerts</li>
-            <li>Sekali bayar, aktif selamanya di perangkat Anda</li>
+            <li>JARVIS Voice &amp; FAL Dynamic Island (+ Smart Alerts)</li>
+            <li>Asisten AI EV (Gemini Chat), Borrow Mode &amp; Brankas Vault</li>
+            <li>Game Boost OSD &amp; Auto Power (Sekali bayar, aktif selamanya)</li>
           </ul>
         </div>
 
