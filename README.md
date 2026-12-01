@@ -24,22 +24,22 @@
 
 ---
 
-## Visual Showcase
+## Visual Showcase (Real Application Screenshots)
 
 ### 1. Bento Dashboard & Combined Live Taskbar
-Real-time CPU & RAM SVG sparkline charts, Quick System Switches, and a bottom taskbar unifying active Windows app switching with live system & network throughput metrics.
+Real-time CPU & RAM SVG sparkline charts, Quick System Switches, PRO service cards, and a bottom taskbar unifying active Windows app switching with live system & network throughput metrics.
 
-![EV Desk Bento Dashboard and Combined Taskbar](assets/showcase/dashboard-taskbar.jpg)
+![EV Desk Bento Dashboard and Combined Taskbar](assets/showcase/dashboard-taskbar.png)
 
 ### 2. Borrow Mode & Encrypted Brankas Vault
-Zero-registry, zero-admin guest isolation with PBKDF2-HMAC-SHA256 PIN protection, Windows DPAPI recovery codes, optional session countdown timer, blocked-activity logs, and encrypted `Brankas.vault` storage.
+Zero-registry, zero-admin guest isolation with PBKDF2-HMAC-SHA256 PIN protection, Windows DPAPI recovery codes, optional session countdown timer, guard activity logs, and encrypted `Brankas.vault` storage.
 
-![EV Desk Borrow Mode and Encrypted Vault](assets/showcase/borrow-vault.jpg)
+![EV Desk Borrow Mode and Encrypted Vault](assets/showcase/borrow-vault.png)
 
-### 3. All-in-One PRO Suite (Rp 39.000 Lifetime)
-A single lifetime license unlocks **FAL Dynamic Island**, **Asisten AI EV** (with local Gemini BYOK key support), **JARVIS Arc Reactor HUD**, **Borrow Mode & Brankas**, and **Game Boost + Auto Power**.
+### 3. All-in-One PRO Activation (QRIS & BCA Virtual Account)
+A single **Rp 39.000** lifetime license unlocks **JARVIS**, **FAL Dynamic Island**, **Asisten AI EV**, **Borrow Mode & Brankas**, and **Game Boost + Auto Power**.
 
-![EV Desk All-in-One PRO Suite](assets/showcase/pro-ecosystem.jpg)
+![EV Desk PRO Activation Modal](assets/showcase/pro-modal.png)
 
 ---
 
