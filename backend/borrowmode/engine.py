@@ -85,6 +85,8 @@ class BorrowEngine:
         self._guard: guard_mod.Guard | None = None
         self._mode_on = False
         self._started_at: float | None = None
+        self._expires_at: float | None = None
+        self._last_session_summary: dict[str, Any] | None = None
 
         self._job_lock = threading.Lock()
         self._job: dict[str, Any] = {"running": False, "stage": "", "done": 0,
@@ -133,11 +135,21 @@ class BorrowEngine:
         archive_exists = self.archive_path.exists()
         archive_size = self.archive_path.stat().st_size if archive_exists else 0
 
+        now_ts = time.time()
+        remaining_sec = None
+        time_expired = False
+        if mode_on and self._expires_at is not None:
+            remaining_sec = max(0, int(self._expires_at - now_ts))
+            time_expired = remaining_sec <= 0
+
         return {
             "ok": True,
             "mode_on": mode_on,
             "started_at": started,
-            "elapsed": (time.time() - started) if (mode_on and started) else 0,
+            "elapsed": (now_ts - started) if (mode_on and started) else 0,
+            "remaining_seconds": remaining_sec,
+            "time_expired": time_expired,
+            "last_session_summary": self._last_session_summary,
             "pin_configured": self._pin_is_configured(),
             "lockout": lockout,
             "vault": {
@@ -175,7 +187,7 @@ class BorrowEngine:
 
     # -------------------------------------------------------------------- mode
 
-    def enable(self, pin: str | None = None) -> dict:
+    def enable(self, pin: str | None = None, duration_minutes: int | None = None) -> dict:
         """Nyalakan mode. Kalau PIN belum ada, `pin` wajib diisi dan recovery
         code dibuat sekali."""
         with self._lock:
@@ -201,6 +213,14 @@ class BorrowEngine:
             self._guard = g
             self._mode_on = True
             self._started_at = time.time()
+            if duration_minutes is not None:
+                try:
+                    mins = int(duration_minutes)
+                except (TypeError, ValueError):
+                    mins = 0
+                self._expires_at = (self._started_at + min(480, mins) * 60) if mins > 0 else None
+            else:
+                self._expires_at = None
             self._last_error = ""
             return {"ok": True, "mode_on": True,
                     "recovery_code": self._last_recovery_code,
@@ -225,14 +245,27 @@ class BorrowEngine:
 
     def _stop(self, reason: str) -> dict:
         g = self._guard
+        started = self._started_at
         self._guard = None
         self._mode_on = False
         self._started_at = None
+        self._expires_at = None
         if g is not None:
             try:
                 g.stop(timeout=3.0)
             except Exception as exc:
                 self._last_error = f"guard stop: {exc!r}"
+            try:
+                snap = g.snapshot()
+                self._last_session_summary = {
+                    "ended_reason": reason,
+                    "duration_sec": int(time.time() - started) if started else 0,
+                    "windows_closed": snap.get("windows_closed", 0),
+                    "processes_killed": list(snap.get("processes_killed") or [])[-20:],
+                    "events": list(snap.get("events") or [])[-30:],
+                }
+            except Exception:
+                pass
         return {"ok": True, "mode_on": False, "reason": reason, "status": self.status()}
 
     def set_pin(self, pin: str) -> dict:

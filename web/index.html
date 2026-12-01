@@ -361,6 +361,24 @@
                     <span class="ev-switch-thumb"></span>
                   </button>
                 </div>
+                <div class="bento-switch-row">
+                  <div class="bento-sw-info">
+                    <span class="bento-sw-name">FAL Smart Alerts</span>
+                    <span class="bento-sw-sub">Notif RAM/Baterai ke Notch</span>
+                  </div>
+                  <button id="switch-dash-fal-alerts" type="button" class="ev-switch" role="switch" aria-checked="true" aria-label="Toggle FAL Smart Alerts">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
+                <div class="bento-switch-row">
+                  <div class="bento-sw-info">
+                    <span class="bento-sw-name">Auto Power</span>
+                    <span class="bento-sw-sub">Game Boost / Eco Otomatis</span>
+                  </div>
+                  <button id="switch-dash-auto-power" type="button" class="ev-switch" role="switch" aria-checked="false" aria-label="Toggle Auto Power">
+                    <span class="ev-switch-thumb"></span>
+                  </button>
+                </div>
               </div>
               <div class="vantage-progress-track" style="height: 3px; margin-top: 10px; opacity: 0.45;">
                 <div id="battery-bar-dash" class="vantage-progress-fill" style="width: 0%"></div>
@@ -940,6 +958,13 @@
                   <input id="borrow-new-pin2" class="borrow-input" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN" autocomplete="new-password">
                 </div>
                 <div id="borrow-enable-row" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <select id="borrow-duration-select" class="borrow-input" style="width: auto; padding: 7px 10px; font-size: 12.5px;" aria-label="Durasi sesi pinjam">
+                    <option value="0">Tanpa batas waktu</option>
+                    <option value="15">15 Menit</option>
+                    <option value="30">30 Menit</option>
+                    <option value="60">60 Menit</option>
+                    <option value="120">120 Menit</option>
+                  </select>
                   <button id="btn-borrow-enable" type="button" class="ev-btn-primary" style="border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: 600;">
                     Aktifkan Mode Pinjam
                   </button>
@@ -1480,6 +1505,10 @@
             <span class="tb-k">BAT</span>
             <span id="tb-bat" class="tb-v ev-mono">--%</span>
           </div>
+          <div class="taskbar-metric-pill" title="Network Speed (Download / Upload)">
+            <span class="tb-k">NET</span>
+            <span id="tb-net" class="tb-v ev-mono">↓0 ↑0</span>
+          </div>
           <span class="taskbar-divider"></span>
           <div class="taskbar-services-group" aria-label="Status Layanan">
             <span class="tb-svc-pill" id="tb-svc-jarvis" title="JARVIS Voice Assistant">
@@ -1580,6 +1609,7 @@
       <div class="borrow-lock-head">
         <span class="borrow-lock-dot"></span>
         <span id="borrow-lock-title">MODE PINJAM AKTIF</span>
+        <span id="borrow-lock-timer" class="ev-mono" style="margin-left: auto; font-size: 12px; color: var(--status-warn, #f59e0b); display: none;"></span>
       </div>
       <p class="borrow-lock-sub">Laptop ini dalam mode terbatas. Hanya aplikasi di bawah yang bisa dibuka.</p>
 

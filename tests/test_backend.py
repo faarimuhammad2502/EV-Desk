@@ -687,6 +687,35 @@ class TestModulesAndAssets(unittest.TestCase):
         bad_hwnd = ecosystem.control_running_app("not-an-int", "focus")
         self.assertFalse(bad_hwnd["ok"])
 
+    def test_network_speed_and_smart_automation(self) -> None:
+        from types import SimpleNamespace
+        from backend import smart_automation
+
+        s1 = telemetry.get_network_speed(net_io_fn=lambda: SimpleNamespace(bytes_recv=1000, bytes_sent=500))
+        self.assertTrue(s1["ok"])
+        s2 = telemetry.get_network_speed(net_io_fn=lambda: SimpleNamespace(bytes_recv=11240, bytes_sent=2548))
+        self.assertTrue(s2["ok"])
+        self.assertGreaterEqual(s2["down_kbps"], 0.0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_path = Path(tmp) / "smart.json"
+            upd = smart_automation.update_config({"auto_power_enabled": True, "ram_threshold": 80}, cfg_path)
+            self.assertTrue(upd["ok"])
+            alerts = []
+            plans = []
+            res = smart_automation.evaluate(
+                {"ram": {"percent": 92.0}, "battery": {"present": True, "percent": 15.0, "plugged": False}, "power_plan": {"key": "balanced"}},
+                config_path=cfg_path,
+                notify_fn=lambda t, m, d=3.0: alerts.append((t, m)),
+                gaming_fn=lambda: {"active_games": []},
+                set_plan_fn=lambda p: plans.append(p) or {"ok": True},
+                now_fn=lambda: 999999.0,
+            )
+            self.assertTrue(res["ok"])
+            self.assertIn("fal_ram_alert", res["events"])
+            self.assertIn("fal_battery_alert", res["events"])
+            self.assertEqual(plans, ["power_saver"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

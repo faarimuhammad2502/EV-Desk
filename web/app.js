@@ -340,9 +340,15 @@
     const tbCpu = document.getElementById("tb-cpu");
     const tbRam = document.getElementById("tb-ram");
     const tbBat = document.getElementById("tb-bat");
+    const tbNet = document.getElementById("tb-net");
     if (tbCpu) tbCpu.textContent = cpu.percent !== null && cpu.percent !== undefined ? `${cpu.percent}%` : "--%";
     if (tbRam) tbRam.textContent = ram.percent !== null && ram.percent !== undefined ? `${ram.percent}%` : "--%";
     if (tbBat) tbBat.textContent = bat.present && bat.percent !== null && bat.percent !== undefined ? `${bat.percent}%${bat.plugged ? "⚡" : ""}` : "AC";
+    if (tbNet) {
+      const net = data.network || {};
+      const fmtSpd = (kb) => (kb >= 1024 ? `${(kb / 1024).toFixed(1)}M` : `${Math.round(kb || 0)}K`);
+      tbNet.textContent = `↓${fmtSpd(net.down_kbps)} ↑${fmtSpd(net.up_kbps)}`;
+    }
 
     // Bento Dashboard Live SVG Graphs (CPU & RAM)
     updateBentoGraphs(cpu.percent, ram.percent);
@@ -1859,6 +1865,16 @@
       handlePowerPlanClick(isOn ? "balanced" : "power_saver");
     });
 
+    document.getElementById("switch-dash-fal-alerts")?.addEventListener("click", (e) => {
+      const nextVal = e.currentTarget?.getAttribute("aria-checked") !== "true";
+      updateSmartAutomation({ fal_alerts_enabled: nextVal });
+    });
+
+    document.getElementById("switch-dash-auto-power")?.addEventListener("click", (e) => {
+      const nextVal = e.currentTarget?.getAttribute("aria-checked") !== "true";
+      updateSmartAutomation({ auto_power_enabled: nextVal });
+    });
+
     document.getElementById("btn-boost-preview")?.addEventListener("click", () => runBoost(true));
     document.getElementById("btn-boost-run")?.addEventListener("click", () => runBoost(false));
 
@@ -2062,6 +2078,35 @@
     state.telemetryTimer = window.setInterval(loadTelemetry, TELEMETRY_INTERVAL_MS);
     state.ecosystemTimer = window.setInterval(loadEcosystemStatus, ECOSYSTEM_INTERVAL_MS);
     initTaskbar();
+    loadSmartAutomation().catch(() => {});
+  }
+
+  async function loadSmartAutomation() {
+    const res = await apiFetch("/api/automation/status");
+    if (res && res.ok && res.config) {
+      const swAlerts = document.getElementById("switch-dash-fal-alerts");
+      const swAuto = document.getElementById("switch-dash-auto-power");
+      if (swAlerts) swAlerts.setAttribute("aria-checked", String(Boolean(res.config.fal_alerts_enabled)));
+      if (swAuto) swAuto.setAttribute("aria-checked", String(Boolean(res.config.auto_power_enabled)));
+    }
+  }
+
+  async function updateSmartAutomation(patch) {
+    try {
+      const res = await apiFetch("/api/automation/config", {
+        method: "POST",
+        body: JSON.stringify(patch),
+      });
+      if (res && res.ok && res.config) {
+        const swAlerts = document.getElementById("switch-dash-fal-alerts");
+        const swAuto = document.getElementById("switch-dash-auto-power");
+        if (swAlerts) swAlerts.setAttribute("aria-checked", String(Boolean(res.config.fal_alerts_enabled)));
+        if (swAuto) swAuto.setAttribute("aria-checked", String(Boolean(res.config.auto_power_enabled)));
+        showToast("Pengaturan Smart Automation diperbarui.", "ok");
+      }
+    } catch (err) {
+      showToast(`Gagal menyimpan automation: ${err.message}`, "warning");
+    }
   }
 
   /* ==================== BENTO SPARKLINE GRAPHS (CPU & RAM) ==================== */

@@ -18,7 +18,7 @@ import threading
 from typing import Any, Callable
 from urllib.parse import parse_qs, unquote, urlparse
 
-from backend import borrowmode, disk_cleaner, ecosystem, ev_chat, guardian_bridge, logs_aggregator, telemetry
+from backend import borrowmode, disk_cleaner, ecosystem, ev_chat, guardian_bridge, logs_aggregator, smart_automation, telemetry
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 19840
@@ -408,7 +408,16 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/telemetry":
-            self._send_json(HTTPStatus.OK, telemetry.get_all_telemetry())
+            t_data = telemetry.get_all_telemetry()
+            try:
+                smart_automation.evaluate(t_data)
+            except Exception:
+                pass
+            self._send_json(HTTPStatus.OK, t_data)
+            return
+
+        if path == "/api/automation/status":
+            self._send_json(HTTPStatus.OK, smart_automation.get_config())
             return
 
         if path == "/api/guardian/status":
@@ -468,7 +477,10 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
         try:
             if path == "/api/borrow/enable":
                 pin = body.get("pin")
-                res = engine.enable(str(pin) if pin else None)
+                res = engine.enable(
+                    str(pin) if pin else None,
+                    duration_minutes=body.get("duration_minutes"),
+                )
             elif path == "/api/borrow/disable":
                 res = engine.disable(str(body.get("pin") or ""))
             elif path == "/api/borrow/recovery":
@@ -571,6 +583,12 @@ class EVDeskRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/fal/action":
             action = str(body.get("action") or "")
             res = ecosystem.send_fal_action(action=action, data=body)
+            status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
+            self._send_json(status, res)
+            return
+
+        if path == "/api/automation/config":
+            res = smart_automation.update_config(body)
             status = HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_REQUEST
             self._send_json(status, res)
             return

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, screen, ipcMain } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, Tray, Menu, globalShortcut, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -19,6 +19,8 @@ app.commandLine.appendSwitch('ignore-gpu-blocklist');
 
 let mainWindow = null;
 let hudWindow = null;
+let tray = null;
+let isQuitting = false;
 let targetUrl = process.argv[2] || '';
 const BACKEND_REVISION = '2026-11-30-jarvis-i18n-1';
 
@@ -289,10 +291,49 @@ if (!gotTheLock) {
 
     ensureBackendAndLoad(mainWindow, targetUrl);
 
+    mainWindow.on('close', (e) => {
+      if (!isQuitting) {
+        e.preventDefault();
+        mainWindow.hide();
+      }
+    });
+
     mainWindow.on('closed', () => {
       mainWindow = null;
-      app.quit();
     });
+
+    const toggleMainWindow = () => {
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      if (mainWindow.isVisible() && mainWindow.isFocused()) {
+        mainWindow.hide();
+      } else {
+        bringWindowToFront(mainWindow);
+      }
+    };
+
+    // System Tray (Minimize to Tray)
+    try {
+      const iconPath = path.join(__dirname, 'assets', 'ev-desk-luxury-v4.ico');
+      const trayIcon = nativeImage.createFromPath(iconPath);
+      tray = new Tray(trayIcon);
+      tray.setToolTip('EV Desk — Central Brain (Ctrl+Alt+E)');
+      tray.on('click', toggleMainWindow);
+      tray.setContextMenu(Menu.buildFromTemplate([
+        { label: 'Buka / Sembunyikan EV Desk (Ctrl+Alt+E)', click: toggleMainWindow },
+        { type: 'separator' },
+        { label: 'Keluar EV Desk', click: () => { isQuitting = true; app.quit(); } }
+      ]));
+    } catch (_) {}
+
+    // Global Quick-Toggle Shortcut
+    try {
+      globalShortcut.register('CommandOrControl+Alt+E', toggleMainWindow);
+    } catch (_) {}
+  });
+
+  app.on('before-quit', () => { isQuitting = true; });
+  app.on('will-quit', () => {
+    try { globalShortcut.unregisterAll(); } catch (_) {}
   });
 
   ipcMain.on('window-close', () => {

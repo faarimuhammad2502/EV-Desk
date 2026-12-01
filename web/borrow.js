@@ -130,20 +130,32 @@
     }
   }
 
-  function renderEvents(guard) {
+  function renderEvents(guard, summary) {
     const box = $("borrow-events");
     const meta = $("borrow-guard-meta");
     if (meta && guard) {
       meta.textContent = `jendela ditutup ${guard.windows_closed} · proses dibunuh ${guard.processes_killed.length}`;
+    } else if (meta && summary) {
+      meta.textContent = `sesi terakhir: jendela ${summary.windows_closed || 0} · diblokir ${(summary.processes_killed || []).length}`;
     }
     if (!box) return;
     const events = guard && Array.isArray(guard.events) ? guard.events : [];
-    if (!events.length) {
-      box.textContent = "Tidak ada aktivitas.";
+    if (events.length) {
+      box.textContent = events.slice(-40).join("\n");
+      box.scrollTop = box.scrollHeight;
       return;
     }
-    box.textContent = events.slice(-40).join("\n");
-    box.scrollTop = box.scrollHeight;
+    if (summary) {
+      const lines = [
+        `[Sesi Terakhir] Durasi: ${summary.duration_sec || 0}d | Jendela ditutup: ${summary.windows_closed || 0} | Diblokir: ${(summary.processes_killed || []).length}`,
+      ];
+      if (Array.isArray(summary.events) && summary.events.length) {
+        lines.push(...summary.events.slice(-25));
+      }
+      box.textContent = lines.join("\n");
+      return;
+    }
+    box.textContent = "Tidak ada aktivitas.";
   }
 
   function render(status) {
@@ -185,7 +197,21 @@
       vault.archive_exists ? "ok" : null);
 
     renderJob(status.job);
-    renderEvents(status.guard);
+    renderEvents(status.guard, status.last_session_summary);
+
+    const timerEl = $("borrow-lock-timer");
+    if (timerEl) {
+      if (on && typeof status.remaining_seconds === "number") {
+        const mins = Math.floor(status.remaining_seconds / 60);
+        const secs = status.remaining_seconds % 60;
+        timerEl.textContent = status.time_expired
+          ? "WAKTU HABIS"
+          : `Sisa ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        timerEl.style.display = "inline-block";
+      } else {
+        timerEl.style.display = "none";
+      }
+    }
 
     if (status.last_recovery_code) {
       showRecovery(status.last_recovery_code);
@@ -221,7 +247,12 @@
     const hint = $("borrow-enable-hint");
     const pin1 = $("borrow-new-pin");
     const pin2 = $("borrow-new-pin2");
+    const durSel = $("borrow-duration-select");
     const body = {};
+    const durVal = parseInt(durSel?.value || "0", 10);
+    if (Number.isFinite(durVal) && durVal > 0) {
+      body.duration_minutes = durVal;
+    }
 
     if (lastStatus && !lastStatus.pin_configured) {
       const a = (pin1?.value || "").trim();

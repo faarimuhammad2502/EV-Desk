@@ -674,6 +674,34 @@ def set_power_plan(
     }
 
 
+_net_lock = threading.Lock()
+_prev_net_sample: tuple[float, int, int] | None = None
+
+
+def get_network_speed(net_io_fn: Callable[[], Any] | None = None) -> dict[str, Any]:
+    """Compute real-time network download/upload throughput in KB/s."""
+    global _prev_net_sample
+    fn = net_io_fn or psutil.net_io_counters
+    try:
+        io = fn()
+        now = time.monotonic()
+        rx = int(getattr(io, "bytes_recv", 0) or 0)
+        tx = int(getattr(io, "bytes_sent", 0) or 0)
+    except Exception as exc:
+        return {"ok": False, "down_kbps": 0.0, "up_kbps": 0.0, "reason": str(exc)}
+
+    with _net_lock:
+        if _prev_net_sample is None:
+            _prev_net_sample = (now, rx, tx)
+            return {"ok": True, "down_kbps": 0.0, "up_kbps": 0.0}
+        prev_t, prev_rx, prev_tx = _prev_net_sample
+        dt = max(0.2, now - prev_t)
+        down_kbps = round(max(0, rx - prev_rx) / 1024.0 / dt, 1)
+        up_kbps = round(max(0, tx - prev_tx) / 1024.0 / dt, 1)
+        _prev_net_sample = (now, rx, tx)
+        return {"ok": True, "down_kbps": down_kbps, "up_kbps": up_kbps}
+
+
 def get_all_telemetry(cpu_interval: float = 0.1) -> dict[str, Any]:
     """Return unified real-time telemetry payload for EV Desk."""
     return {
@@ -684,4 +712,5 @@ def get_all_telemetry(cpu_interval: float = 0.1) -> dict[str, Any]:
         "cpu": get_cpu_metrics(cpu_interval=cpu_interval),
         "battery": get_battery_metrics(),
         "power_plan": get_power_plan(),
+        "network": get_network_speed(),
     }
